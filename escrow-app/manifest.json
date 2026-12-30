@@ -1,13 +1,13 @@
 {
-  "name": "Dextro — Services, Mobility & EUDR",
-  "short_name": "Dextro",
-  "description": "Dextro v2.0 multi-category services, mobility (dispatch & Bolt-style taxi), mold remediation, and EUDR export verification app for Ghana & Estonia/EU.",
+  "name": "Dextrosoft OÜ — Services, Mobility & EUDR",
+  "short_name": "Dextrosoft",
+  "description": "Dextrosoft OÜ v2.0 — All 23 service categories (A1–E2), verified Partner Agents, Mode-of-Transport dispatch, Nanny/Security/Caregivers, EUDR verification, and dual-entity escrow.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0F172A",
-  "theme_color": "#0F766E",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0A2463",
   "categories": ["lifestyle", "business", "productivity"],
   "icons": [
     {

@@ -808,3 +808,23 @@ html, body {
   font-weight: 700;
   color: var(--accent);
 }
+
+/* Dextrosoft OÜ Logo Branding */
+.brand-logo-wrap {
+  background: #ffffff;
+  border-radius: 9px;
+  padding: 4px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+.brand-logo-img {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+.app-bar {
+  background: #0A2463;
+}

@@ -2,7 +2,7 @@
   'use strict';
 
   const D = window.DEXTRO_DATA;
-  const STORAGE_KEY = 'dextro_v2_aligned_dual_entity_v5';
+  const STORAGE_KEY = 'dextrosoft_v2_aligned_v6';
 
   const GROUP_ORDER = [
     { id: 'A', label: 'Group A · Education & Counselling' },
@@ -179,14 +179,14 @@
       gh_orc: false, gh_sec: false, gh_aud: false, gh_bank: false, gh_psp: false, ic_signed: false
     },
     agreement: {
-      eeName: 'Dextro Technologies OÜ',
+      eeName: 'Dextrosoft OÜ',
       eeCode: '16900000',
       eeAddr: 'Riia 12, Tartu, 51004, Estonia',
-      ghName: 'Dextro Ghana LIMITED',
+      ghName: 'Dextrosoft Ghana LIMITED',
       ghOrc: 'CS000002026',
       ghTin: 'C0000000000',
       ghAddr: 'GA-123-4567, Independence Ave, Accra, Ghana',
-      appName: 'Dextro',
+      appName: 'Dextrosoft',
       effDate: '15 January 2027',
       royaltyPct: '75',
       founderName: 'John Kupagme',
@@ -342,7 +342,7 @@
       <section class="card">
         <div class="card-header" style="margin-bottom:6px;">
           <div>
-            <h2 class="card-title">All 23 Dextro v2.0 Categories</h2>
+            <h2 class="card-title">All 23 Dextrosoft OÜ Categories</h2>
             <p class="card-sub">Unified <strong>Agents</strong> · Routed via <strong>${isEU ? 'Estonian OÜ · Stripe Connect (EUR)' : 'Ghanaian Ltd · Paystack/FLW (GHS)'}</strong>.</p>
           </div>
           <span class="badge badge-teal">A1–E2</span>
@@ -502,6 +502,9 @@
           <div class="kpi"><div class="kpi-label">In Escrow</div><div class="kpi-value">${fmt(inEscrow, mkt)}</div></div>
           <div class="kpi"><div class="kpi-label">Released</div><div class="kpi-value">${fmt(released, mkt)}</div></div>
         </div>
+        <div class="note-box" style="margin-top:8px;">
+          <strong>Demo Sync Note:</strong> Bookings save on this device (<code>localStorage</code>). Connect a free backend webhook (Supabase / Firebase / Formspree / Google Sheets) to receive live bookings from other users' phones.
+        </div>
       </section>
 
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -570,15 +573,26 @@
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 4: JOB OFFERS (20 Roles across A1–E2)
+  // TAB 4: APPLY TO JOIN AS A VERIFIED PARTNER (UC-004 / UC-005)
   // ---------------------------------------------------------------------------
-  function renderJobs() {
+  function renderApply() {
     return `
-      <section class="card"><div class="card-header"><div><h2 class="card-title">Job Offers &amp; Talent Pipeline</h2><p class="card-sub">Open Agent roles across all 23 categories (UC-004 / UC-005).</p></div><span class="badge badge-teal">${JOB_OFFERS.length} Roles</span></div></section>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Apply to Join as a Partner</h2>
+            <p class="card-sub">This is <strong>not a job board</strong> — verified Agents who have passed <strong>V1–V3 verification steps</strong> apply below to partner with <strong>Dextrosoft OÜ</strong> across any of the 23 categories.</p>
+          </div>
+          <span class="badge badge-teal">${state.appliedJobs.length} Sent</span>
+        </div>
+        <div class="note-box">
+          <strong>Test Mode Notice:</strong> Applications submitted here save locally in this browser (<code>localStorage</code>). To receive live alerts when others apply or book from their phones, connect a free backend webhook (Supabase, Firebase, Formspree, or Google Sheets Apps Script).
+        </div>
+      </section>
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${JOB_OFFERS.map((j) => {
           const applied = state.appliedJobs.includes(j.cat);
-          return `<article class="cat-card"><div class="cat-top"><div style="display:flex;align-items:center;gap:7px;"><span class="cat-code">${j.cat}</span><h3 class="cat-title">${esc(j.role)}</h3></div></div><div class="cat-foot"><span class="cat-meta">${esc(j.market)} · Tiers: <strong>${esc(j.tiers)}</strong></span><button type="button" class="btn ${applied ? 'btn-secondary' : 'btn-primary'} btn-sm" data-apply="${j.cat}" ${applied ? 'disabled' : ''}>${applied ? 'Applied ✓' : 'Apply'}</button></div></article>`;
+          return `<article class="cat-card"><div class="cat-top"><div style="display:flex;align-items:center;gap:7px;"><span class="cat-code">${j.cat}</span><h3 class="cat-title">${esc(j.role)}</h3></div></div><div class="cat-foot"><span class="cat-meta">${esc(j.market)} · Required: <strong>${esc(j.tiers)}</strong></span><button type="button" class="btn ${applied ? 'btn-secondary' : 'btn-primary'} btn-sm" data-apply="${j.cat}" ${applied ? 'disabled' : ''}>${applied ? 'Partner Applied ✓' : 'Apply as Partner'}</button></div></article>`;
         }).join('')}
       </div>
     `;
@@ -713,7 +727,7 @@ Licensee: ${a.ghName} — ${a.coDirName}`;
     if (state.tab === 'home') main.innerHTML = renderHome();
     else if (state.tab === 'orders') main.innerHTML = renderOrders();
     else if (state.tab === 'agent') main.innerHTML = renderAgent();
-    else if (state.tab === 'jobs') main.innerHTML = renderJobs();
+    else if (state.tab === 'apply') main.innerHTML = renderApply();
     else if (state.tab === 'ops') main.innerHTML = renderOps();
 
     document.getElementById('cat-search')?.addEventListener('input', (e) => {
@@ -760,7 +774,7 @@ Licensee: ${a.ghName} — ${a.coDirName}`;
     document.getElementById('ag-rate')?.addEventListener('input', (e) => { if (state.market === 'EU') state.agentProfile.ratePerKmEur = Number(e.target.value) || 0; else state.agentProfile.ratePerKmGhs = Number(e.target.value) || 0; saveState(); });
 
     document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
-      if (!state.appliedJobs.includes(b.dataset.apply)) { state.appliedJobs.push(b.dataset.apply); saveState(); render(); showToast(`Applied for ${b.dataset.apply}!`); }
+      if (!state.appliedJobs.includes(b.dataset.apply)) { state.appliedJobs.push(b.dataset.apply); saveState(); render(); showToast(`Partner application submitted for ${b.dataset.apply}!`); }
     }));
 
     document.querySelectorAll('[data-ops]').forEach((b) => b.addEventListener('click', () => { state.opsSub = b.dataset.ops; saveState(); render(); }));
@@ -776,7 +790,7 @@ Licensee: ${a.ghName} — ${a.coDirName}`;
     document.getElementById('dl-ag-btn')?.addEventListener('click', () => {
       const blob = new Blob([buildAgreementText()], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'Dextro_Estonia_Ghana_Intercompany_Agreement.txt'; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = 'Dextrosoft_Estonia_Ghana_Intercompany_Agreement.txt'; a.click(); URL.revokeObjectURL(url);
     });
   }
 
