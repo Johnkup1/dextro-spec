@@ -2,102 +2,96 @@
   'use strict';
 
   const D = window.DEXTRO_DATA;
-  const STORAGE_KEY = 'dextro_v2_unified_android_state';
+  const STORAGE_KEY = 'dextro_v2_pure_marketplace_state';
+
+  const GROUP_ORDER = [
+    { id: 'A', label: 'Group A · Education & Counselling' },
+    { id: 'B', label: 'Group B · Services & Property Care' },
+    { id: 'C', label: 'Group C · Repairs & Maintenance' },
+    { id: 'D', label: 'Group D · Mobility, Dispatch & Ride-Hailing' },
+    { id: 'E', label: 'Group E · Cross-Border Trade & Digital' }
+  ];
+
+  const CORE_RULES = [
+    ['R-01', 'Three-Guarantee Gate (V1): Verified ID (Ghana Card / EU e-ID / Smart-ID), location proof & immutable Guarantor for every Agent.'],
+    ['R-02', 'Tiered Risk Verification (V1–V3): Credentials/licences (V2) & criminal/safeguarding clearance (V3) scaled to category risk.'],
+    ['R-03', 'Escrow Before Notification: Payment locked in append-only idempotent ledger before the Agent is notified.'],
+    ['R-04', 'Band-Enforced Pricing & 15% Commission: Agents set own rates within GHS/EUR bands; 15% deducted from Agent share, 0% on materials/tips.'],
+    ['R-05', 'Hard Filtering & Zero Paid Placement: Ineligible/suspended Agents never appear; explainable trust ranking only.'],
+    ['R-06', 'Minor Safeguarding & Guardian Consent: No unaccompanied minor (<18) bookings without verified guardian consent & V3 Agents.'],
+    ['R-07', 'Safety Before Money & Lone-Worker Protection: SOS, silent alarms, share-my-trip & Safety Desk across every job and ride.'],
+    ['R-08', 'Refund-First Assurance (Dextro Assurance): Seekers refunded first for custody loss/damage; fault investigated afterwards.'],
+    ['R-09', 'Mode-of-Transport Dispatch (replaces leg-based): Fees & matching use the transport mode declared by the Agent upon registration.'],
+    ['R-10', 'Evidence Over Argument & Force Majeure: GPS, 4-digit PINs, photos, offline sync & no-fault weather/outage reschedules.'],
+    ['R-11', 'Anti-Leakage & Appealable Enforcement: Graduated, human-reviewed sanctions under EU Platform Work Directive & AI Act.'],
+    ['R-12', 'Least Data, Discreet Billing & Privacy: Field-level encryption, neutral descriptors, self-service DSRs (Act 843 & GDPR).'],
+    ['R-13', 'EUDR Evidence Integrity (Africa → EU): WGS 84 geolocation (point <4 ha, polygon ≥4 ha), 31 Dec 2020 cut-off, TRACES DDS & 5-year vault.']
+  ];
+
+  const JOB_OFFERS = [
+    { cat: 'A1–A4', role: 'Teachers & Instructors (All Subjects / ESL / Adult Ed)', tiers: 'V1 V2 V3', market: 'GH & EU' },
+    { cat: 'A5', role: 'Psychology Graduates & Licensed Counsellors', tiers: 'V1 V2 V3 + Sup.', market: 'GH & EU' },
+    { cat: 'B1', role: 'Gardeners & Snow/Exterior Care Crew', tiers: 'V1 V2 V3', market: 'GH & EE' },
+    { cat: 'B2', role: 'Hairdressers & Barbers', tiers: 'V1 V2 (V3 home)', market: 'GH & EU' },
+    { cat: 'B3', role: 'Laundry & Home Cleaning Agents', tiers: 'V1 (V3 cleaners)', market: 'GH & EU' },
+    { cat: 'B4', role: 'Carpenters, Masons, Electricians, Plumbers, Welders, Painters, Chimney Sweeps & HVAC', tiers: 'V1 V2 V3', market: 'GH & EE' },
+    { cat: 'B5', role: 'Fashion Designers & Dressmakers', tiers: 'V1 V2', market: 'GH & EU' },
+    { cat: 'B6', role: 'Beauticians & Beauty Product Sellers', tiers: 'V1 V2', market: 'GH & EU' },
+    { cat: 'B7', role: 'Licensed Paramedics & Clinicians', tiers: 'V1 V2 V3 + Licence', market: 'GH & EE' },
+    { cat: 'B8', role: 'House Mold Remediation & Damp Technicians', tiers: 'V1 V2 V3 (BPR/EPA)', market: 'GH & EE' },
+    { cat: 'B9', role: 'Solar, Generator, Borehole, Tank, CCTV & Sauna Techs', tiers: 'V1 V2 (V3 home)', market: 'GH & EE' },
+    { cat: 'C1', role: 'Phone/Laptop Repairers & IT Professionals', tiers: 'V1 V2', market: 'GH & EU' },
+    { cat: 'C2', role: 'Qualified Auto-Mechanics, EV Techs & Tow Operators', tiers: 'V1 V2', market: 'GH & EU' },
+    { cat: 'D1', role: 'Dispatch Riders & Couriers (Foot/Bike/Moto/Trike/Van)', tiers: 'V1 V2', market: 'GH & EE' },
+    { cat: 'D2', role: 'Licensed Taxi & Ride-Hailing Drivers (Bolt-Style)', tiers: 'V1 V2 V3 + Licence', market: 'GH & EE' },
+    { cat: 'E1', role: 'Agronomists, Foresters, GIS & EUDR Auditors', tiers: 'V1 V2 V3 + Audit', market: 'Africa → EU' },
+    { cat: 'E2', role: 'Translators, Bookkeepers (GRA/EMTA) & Diaspora Inspectors', tiers: 'V1 V2 (V3 docs)', market: 'GH ↔ EE' }
+  ];
 
   const DEFAULT_STATE = {
-    corridor: 'EU',     // 'EU' (Estonia OÜ / Stripe Connect / EUR) | 'GH' (Ghana Ltd / Paystack / GHS)
-    tab: 'market',      // 'market' | 'orders' | 'agent' | 'finance' | 'launch'
-    groupFilter: 'ALL', // 'ALL' | 'A' | 'B' | 'C' | 'D' | 'E'
+    market: 'GH',
+    tab: 'home',
+    groupFilter: 'ALL',
     search: '',
-    financeSub: 'api',  // 'api' | 'royalty' | 'compliance'
-    launchSub: 'setup', // 'setup' | 'agreement' | 'safety'
+    safetySub: 'desk', // 'desk' | 'rules' | 'compliance'
     theme: 'light',
-    openApiStep: 1,
+    appliedJobs: [],
     agentProfile: {
       name: 'Kwame Mensah',
       modeOfTransport: 'car',
-      v1: true,
-      v2: true,
-      v3: true,
-      ghRecipient: 'RCP_kwame_momo_024',
-      euAccount: 'acct_1Q9xDextroEE01',
+      v1: true, v2: true, v3: true,
       ratePerKmGhs: 14,
       ratePerKmEur: 1.25
     },
-    orders: [
+    bookings: [
       {
-        id: 'ORD-EU-1041',
-        corridor: 'EU',
-        catCode: 'B8',
-        title: 'House Mold Treatment — Tallinn Apt (18 m²)',
-        buyer: 'Katri Tamm',
-        agent: 'NordClean OÜ (Agent)',
-        method: 'SEPA Instant',
-        modeOfTransport: 'Cargo Van / Box Truck',
-        gross: 420.00,
-        commissionPct: 15,
-        status: 'IN_ESCROW',
-        pin: '4821',
-        gatewayRef: 'pi_3Qf8xK2eZvKYlo2C1',
-        recipientCode: 'acct_1Q9xNordCleanEU',
-        idempotencyKey: 'idem_eu_1041_init',
-        webhookVerified: true,
-        extra: 'BPR-compliant biocide · SDS attached',
-        createdAt: '2026-12-30T09:10:00Z'
-      },
-      {
-        id: 'ORD-GH-2084',
-        corridor: 'GH',
+        id: 'DX-GH-2084',
+        market: 'GH',
         catCode: 'E1',
         title: 'EUDR Cocoa Plot Verification (4 lots)',
         buyer: 'Ashanti Cocoa Co-op',
-        agent: 'Kwame Mensah (EUDR Agent)',
-        method: 'MTN MoMo',
         modeOfTransport: 'Saloon / Hatchback Car',
-        gross: 2800.00,
-        commissionPct: 15,
-        status: 'RELEASED',
+        gross: 2800,
+        status: 'IN_ESCROW',
         pin: '7390',
-        gatewayRef: 'PSTK_gh_9982410a',
-        recipientCode: 'RCP_kwame_momo_024',
-        idempotencyKey: 'idem_gh_2084_rel',
-        webhookVerified: true,
-        extra: 'WGS 84 Polygon (≥4 ha) · 31 Dec 2020 Clear · TRACES DDS Ready',
-        createdAt: '2026-12-29T16:40:00Z'
+        extra: 'Cocoa · 5 ha (WGS 84 Polygon) · 31 Dec 2020 Cut-Off · TRACES DDS',
+        createdAt: '2026-12-30'
+      },
+      {
+        id: 'DX-EE-1041',
+        market: 'EU',
+        catCode: 'B8',
+        title: 'House Mold Treatment — Tallinn Apt (18 m²)',
+        buyer: 'Katri Tamm',
+        modeOfTransport: 'Cargo Van / Box Truck',
+        gross: 320,
+        status: 'IN_ESCROW',
+        pin: '4821',
+        extra: '18 m² · EU BPR (528/2012) & REACH SDS required',
+        createdAt: '2026-12-30'
       }
     ],
-    ledger: [
-      { ts: '09:10', orderId: 'ORD-EU-1041', corridor: 'EU', event: 'WEBHOOK payment_intent.succeeded', state: 'IN_ESCROW', netSeller: '€357.00', idem: 'idem_eu_1041_init' },
-      { ts: '16:42', orderId: 'ORD-GH-2084', corridor: 'GH', event: 'PAYSTACK TRANSFER RELEASE', state: 'RELEASED', netSeller: 'GHS 2,380.00', idem: 'idem_gh_2084_rel' }
-    ],
-    sosAlerts: [],
-    royalty: {
-      grossCommissionGhs: 120000,
-      gatewayFeesGhs: 18500,
-      localOpexGhs: 21500,
-      royaltyPct: 75,
-      ghsPerEur: 16.5,
-      whtPct: 10
-    },
-    checklist: {
-      ee_id: true, ee_reg: false, ee_addr: true, ee_bank: false, ee_stripe: false, ee_acc: false,
-      gh_card: true, gh_pass: true, gh_permit: true, gh_codir: false, gh_form26: false,
-      gh_orc: false, gh_sec: false, gh_aud: false, gh_bank: false, gh_psp: false, ic_signed: false
-    },
-    agreement: {
-      eeName: 'Dextro Technologies OÜ',
-      eeCode: '16900000',
-      eeAddr: 'Riia 12, Tartu, 51004, Estonia',
-      ghName: 'Dextro Ghana LIMITED',
-      ghOrc: 'CS000002026',
-      ghTin: 'C0000000000',
-      ghAddr: 'GA-123-4567, Independence Ave, Accra, Ghana',
-      appName: 'Dextro',
-      effDate: '15 January 2027',
-      royaltyPct: '75',
-      founderName: 'John Kupagme',
-      coDirName: '[Resident Co-Director Full Name]'
-    }
+    sosAlerts: []
   };
 
   function loadState() {
@@ -108,10 +102,7 @@
       return {
         ...structuredClone(DEFAULT_STATE),
         ...p,
-        agentProfile: { ...DEFAULT_STATE.agentProfile, ...(p.agentProfile || {}) },
-        royalty: { ...DEFAULT_STATE.royalty, ...(p.royalty || {}) },
-        checklist: { ...DEFAULT_STATE.checklist, ...(p.checklist || {}) },
-        agreement: { ...DEFAULT_STATE.agreement, ...(p.agreement || {}) }
+        agentProfile: { ...DEFAULT_STATE.agentProfile, ...(p.agentProfile || {}) }
       };
     } catch {
       return structuredClone(DEFAULT_STATE);
@@ -131,44 +122,9 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function fmt(num, corridor) {
+  function fmt(num, mkt) {
     const n = Number(num) || 0;
-    const sym = corridor === 'EU' ? '€' : 'GHS ';
-    return sym + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function calcFees(gross, commPct, corridor) {
-    const g = Math.max(0, Number(gross) || 0);
-    const comm = g * (Math.max(0, Number(commPct) || 0) / 100);
-    const netSeller = Math.max(0, g - comm);
-    if (corridor === 'EU') {
-      const collectFee = g * 0.015 + 0.25;
-      const payoutFee = netSeller * 0.0025 + 0.10;
-      return { gross: g, comm, netSeller, collectFee, payoutFee, netPlatform: comm - collectFee - payoutFee };
-    }
-    const collectFee = g * 0.0195;
-    const payoutFee = Math.min(10, Math.max(1, netSeller * 0.015));
-    return { gross: g, comm, netSeller, collectFee, payoutFee, netPlatform: comm - collectFee - payoutFee };
-  }
-
-  function nowClock() {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  }
-
-  function randId(prefix) {
-    return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
-  }
-
-  function randPin() {
-    return String(Math.floor(1000 + Math.random() * 8999));
-  }
-
-  function badgeClass(status) {
-    if (status === 'IN_ESCROW') return 'badge-escrow';
-    if (status === 'RELEASED') return 'badge-released';
-    if (status === 'REFUNDED') return 'badge-refunded';
-    return 'badge-pending';
+    return (mkt === 'EU' ? '€' : 'GHS ') + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function showToast(msg) {
@@ -177,7 +133,7 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => { el.hidden = true; }, 2900);
+    showToast._t = setTimeout(() => { el.hidden = true; }, 2800);
   }
 
   function openModal(html) {
@@ -193,51 +149,44 @@
     if (bd) bd.hidden = true;
   }
 
-  function stepDots(o) {
-    const isRef = o.status === 'REFUNDED';
-    const flags = [true, Boolean(o.gatewayRef), Boolean(o.webhookVerified), o.status === 'RELEASED', isRef];
-    return `<div class="stepper">${flags.map((f, i) => `<div class="step-dot ${f ? (i === 4 && isRef ? 'warn' : 'done') : ''}"></div>`).join('')}</div>`;
+  function badgeClass(status) {
+    if (status === 'IN_ESCROW') return 'badge-escrow';
+    if (status === 'COMPLETED') return 'badge-released';
+    if (status === 'REFUNDED') return 'badge-refunded';
+    return 'badge-pending';
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 1: MARKET (All 20 Dextro v2.0 Categories A1–E2)
+  // TAB 1: ALL 20 CATEGORIES (A1–E2 grouped)
   // ---------------------------------------------------------------------------
-  function renderMarket() {
-    const c = state.corridor;
-    const isEU = c === 'EU';
+  function renderHome() {
+    const isEU = state.market === 'EU';
     const q = state.search.trim().toLowerCase();
-    const list = D.categories.filter((cat) => {
+
+    const chips = [
+      ['ALL', 'All (20)'],
+      ['A', 'A · Edu (5)'],
+      ['B', 'B · Home (9)'],
+      ['C', 'C · Repairs (2)'],
+      ['D', 'D · Mobility (2)'],
+      ['E', 'E · EUDR/Trade (2)']
+    ];
+
+    const matching = D.categories.filter((cat) => {
       if (state.groupFilter !== 'ALL' && cat.group !== state.groupFilter) return false;
       if (!q) return true;
       return `${cat.code} ${cat.name} ${cat.desc} ${cat.groupName} ${cat.uc}`.toLowerCase().includes(q);
     });
 
-    const groups = [
-      ['ALL', 'All (20)'],
-      ['A', 'A · Edu/Care'],
-      ['B', 'B · Home/Mold'],
-      ['C', 'C · Repairs'],
-      ['D', 'D · Taxi/Dispatch'],
-      ['E', 'E · EUDR/Digital']
-    ];
-
-    return `
-      <section class="card">
-        <div class="card-header" style="margin-bottom:6px;">
-          <div>
-            <h2 class="card-title">Dextro v2.0 Marketplace</h2>
-            <p class="card-sub">All service providers are <strong>Agents</strong>. Escrow routes via <strong>${isEU ? 'Estonian OÜ · Stripe Connect (EUR)' : 'Ghanaian Ltd · Paystack/FLW (GHS)'}</strong>.</p>
-          </div>
-          <span class="badge badge-teal">20 Cats</span>
+    const groupedHtml = GROUP_ORDER.map((g) => {
+      const items = matching.filter((c) => c.group === g.id);
+      if (!items.length) return '';
+      return `
+        <div class="group-banner">
+          <span class="group-banner-title">${esc(g.label)}</span>
+          <span class="group-banner-count">${items.length} categor${items.length === 1 ? 'y' : 'ies'}</span>
         </div>
-        <input id="market-search" class="search-input" type="search" placeholder="Search taxi, dispatch, mold, EUDR, cocoa, tuition…" value="${esc(state.search)}" />
-        <div class="chip-row" style="margin-top:8px;">
-          ${groups.map(([g, lbl]) => `<button type="button" class="chip ${state.groupFilter === g ? 'active' : ''}" data-group="${g}">${lbl}</button>`).join('')}
-        </div>
-      </section>
-
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        ${list.map((cat) => {
+        ${items.map((cat) => {
           const band = isEU ? `€${cat.eur[0]}–${cat.eur[1]}` : `GHS ${cat.ghs[0]}–${cat.ghs[1]}`;
           return `
             <article class="cat-card">
@@ -250,16 +199,34 @@
               </div>
               <p class="cat-desc">${esc(cat.desc)}</p>
               <div class="cat-meta">
-                <span>${esc(cat.archetype)}</span> ·
-                <span>Tiers: <strong>${esc(cat.tiers)}</strong></span>
+                <span>${esc(cat.archetype)}</span> · <span>Tiers: <strong>${esc(cat.tiers)}</strong></span>
               </div>
               <div class="cat-foot">
                 <div class="cat-price">${band} <span style="font-weight:500;color:var(--text-muted);font-size:11px;">/ ${esc(cat.unit)}</span></div>
-                <button type="button" class="btn btn-primary btn-sm" data-book="${cat.code}">Book (Escrow)</button>
+                <button type="button" class="btn btn-primary btn-sm" data-book="${cat.code}">Book</button>
               </div>
             </article>
           `;
         }).join('')}
+      `;
+    }).join('');
+
+    return `
+      <section class="card">
+        <div class="card-header" style="margin-bottom:6px;">
+          <div>
+            <h2 class="card-title">All 20 Dextro v2.0 Categories</h2>
+            <p class="card-sub">Every service provider is an <strong>Agent</strong>. Transport uses the <strong>Mode of Transport</strong> declared at registration.</p>
+          </div>
+          <span class="badge badge-teal">A1–E2</span>
+        </div>
+        <input id="cat-search" class="search-input" type="search" placeholder="Search taxi, dispatch, mold, chimney, EUDR, cocoa, tuition…" value="${esc(state.search)}" />
+        <div class="chip-row" style="margin-top:8px;">
+          ${chips.map(([id, lbl]) => `<button type="button" class="chip ${state.groupFilter === id ? 'active' : ''}" data-group="${id}">${lbl}</button>`).join('')}
+        </div>
+      </section>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${groupedHtml || '<div class="card"><p class="card-sub">No categories match your search.</p></div>'}
       </div>
     `;
   }
@@ -267,8 +234,8 @@
   function openBookingModal(catCode) {
     const cat = D.categories.find((x) => x.code === catCode);
     if (!cat) return;
-    const c = state.corridor;
-    const isEU = c === 'EU';
+    const mkt = state.market;
+    const isEU = mkt === 'EU';
     const isTransport = cat.code === 'D1' || cat.code === 'D2';
     const isEudr = cat.code === 'E1';
     const isMold = cat.code === 'B8';
@@ -278,26 +245,18 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">${cat.code} · ${esc(cat.name)}</h2>
-          <p class="card-sub">Escrow before Agent notification · ${isEU ? 'Stripe Connect (EUR)' : 'Paystack / FLW (GHS)'}</p>
+          <p class="card-sub">${cat.uc} · Escrow protected before Agent is notified (R-03)</p>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="modal-close">✕</button>
       </div>
       <form id="book-form" class="form-grid">
         <div class="form-field full">
-          <label>Job / Request Summary</label>
+          <label>Request Details</label>
           <input id="bk-title" required value="${esc(cat.name + (isEU ? ' — Tallinn' : ' — Accra'))}" />
         </div>
-        <div class="form-field">
-          <label>Buyer (Seeker)</label>
+        <div class="form-field full">
+          <label>Seeker Name</label>
           <input id="bk-buyer" required value="${isEU ? 'Katri Tamm' : 'Ama Boateng'}" />
-        </div>
-        <div class="form-field">
-          <label>Payment Method</label>
-          <select id="bk-method">
-            ${isEU
-              ? '<option>SEPA Transfer</option><option>EU Card</option><option>Apple Pay</option>'
-              : '<option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Local Card</option>'}
-          </select>
         </div>
         ${isTransport ? `
           <div class="form-field">
@@ -314,44 +273,38 @@
         ${isEudr ? `
           <div class="form-field full">
             <label>EUDR Commodity (Reg. (EU) 2023/1115)</label>
-            <select id="bk-commodity">
-              ${D.eudrCommodities.map((x) => `<option>${esc(x)}</option>`).join('')}
-            </select>
+            <select id="bk-commodity">${D.eudrCommodities.map((x) => `<option>${esc(x)}</option>`).join('')}</select>
           </div>
           <div class="form-field full">
-            <label>Plot Area (hectares) — Auto WGS 84 Rule</label>
+            <label>Plot Area (hectares) — WGS 84 Rule</label>
             <input id="bk-ha" type="number" min="0.5" step="0.5" value="5" />
-            <div id="eudr-rule-hint" class="note-box" style="margin-top:4px;"></div>
+            <div id="eudr-hint" class="note-box" style="margin-top:4px;"></div>
           </div>
         ` : ''}
         ${isMold ? `
           <div class="form-field full">
-            <label>Affected Area (m²) &amp; Chemical Standard</label>
-            <input id="bk-area" type="number" min="1" value="12" />
+            <label>Affected Area (m²)</label>
+            <input id="bk-area" type="number" min="1" value="14" />
             <div class="note-box" style="margin-top:4px;">${isEU ? 'EU Biocidal Products Regulation (BPR 528/2012) & REACH SDS required.' : 'Ghana EPA / Public Health Act (Act 851) approved biocides required.'}</div>
           </div>
         ` : ''}
         <div class="form-field full">
-          <label>Gross Escrow Amount (${isEU ? 'EUR' : 'GHS'})</label>
+          <label>Total Price (${isEU ? 'EUR' : 'GHS'})</label>
           <input id="bk-gross" type="number" min="1" step="0.01" required value="${baseGross}" />
         </div>
-        <div class="form-field full">
-          <div id="bk-fees" class="breakdown"></div>
-        </div>
-        <div class="form-field full">
-          <button type="submit" class="btn btn-primary" style="width:100%;">Confirm &amp; Initialize Escrow (PENDING)</button>
-        </div>
+        <div class="form-field full"><div id="bk-fees" class="breakdown"></div></div>
+        <div class="form-field full"><button type="submit" class="btn btn-primary" style="width:100%;">Fund Escrow &amp; Send to Agent</button></div>
       </form>
     `);
 
-    const updateModal = () => {
+    const updateCalc = () => {
       const haEl = document.getElementById('bk-ha');
-      const hint = document.getElementById('eudr-rule-hint');
+      const hint = document.getElementById('eudr-hint');
       if (haEl && hint) {
         const ha = Number(haEl.value) || 0;
         hint.innerHTML = ha >= 4
-          ? `<strong>≥ 4 ha:</strong> Closed <strong>WGS 84 GeoJSON Polygon</strong> required + 31 Dec 2020 cut-off check + TRACES DDS.`
-          : `<strong>&lt; 4 ha:</strong> Single <strong>WGS 84 GPS Point</strong> required + 31 Dec 2020 cut-off check + TRACES DDS.`;
+          ? `<strong>≥ 4 ha:</strong> Closed <strong>WGS 84 Polygon</strong> + 31 Dec 2020 cut-off + TRACES DDS dossier.`
+          : `<strong>&lt; 4 ha:</strong> Single <strong>WGS 84 GPS Point</strong> + 31 Dec 2020 cut-off + TRACES DDS dossier.`;
       }
       const kmEl = document.getElementById('bk-km');
       const motEl = document.getElementById('bk-mot');
@@ -359,554 +312,289 @@
       if (kmEl && motEl && grossEl) {
         const mot = D.modesOfTransport.find((m) => m.id === motEl.value);
         if (mot) {
-          const perKm = isEU ? (mot.eurPerKm[0] + mot.eurPerKm[1]) / 2 : (mot.ghsPerKm[0] + mot.ghsPerKm[1]) / 2;
-          const base = isEU ? 3.5 : 12;
-          grossEl.value = (base + (Number(kmEl.value) || 1) * perKm).toFixed(2);
+          const rate = isEU ? (mot.eurPerKm[0] + mot.eurPerKm[1]) / 2 : (mot.ghsPerKm[0] + mot.ghsPerKm[1]) / 2;
+          grossEl.value = ((isEU ? 3.5 : 12) + (Number(kmEl.value) || 1) * rate).toFixed(2);
         }
       }
       const feesEl = document.getElementById('bk-fees');
       if (feesEl && grossEl) {
-        const f = calcFees(grossEl.value, 15, c);
+        const g = Number(grossEl.value) || 0;
+        const comm = g * 0.15;
         feesEl.innerHTML = `
-          <div class="breakdown-row"><span>Gross Payment</span><span>${fmt(f.gross, c)}</span></div>
-          <div class="breakdown-row"><span>Platform Commission (15% of Agent)</span><span>${fmt(f.comm, c)}</span></div>
-          <div class="breakdown-row"><span>Est. Gateway Fee (${isEU ? 'Stripe' : 'Paystack'})</span><span>− ${fmt(f.collectFee + f.payoutFee, c)}</span></div>
-          <div class="breakdown-row total"><span>Agent Escrow Payout</span><span>${fmt(f.netSeller, c)}</span></div>
+          <div class="breakdown-row"><span>Escrow Deposit (Seeker pays)</span><strong>${fmt(g, mkt)}</strong></div>
+          <div class="breakdown-row"><span>Dextro Commission (15% from Agent)</span><span>${fmt(comm, mkt)}</span></div>
+          <div class="breakdown-row total"><span>Agent Net Payout on Release</span><span>${fmt(g - comm, mkt)}</span></div>
         `;
       }
     };
 
     document.getElementById('modal-close')?.addEventListener('click', closeModal);
-    document.getElementById('bk-gross')?.addEventListener('input', updateModal);
-    document.getElementById('bk-km')?.addEventListener('input', updateModal);
-    document.getElementById('bk-mot')?.addEventListener('change', updateModal);
-    document.getElementById('bk-ha')?.addEventListener('input', updateModal);
-    updateModal();
+    document.getElementById('bk-gross')?.addEventListener('input', updateCalc);
+    document.getElementById('bk-km')?.addEventListener('input', updateCalc);
+    document.getElementById('bk-mot')?.addEventListener('change', updateCalc);
+    document.getElementById('bk-ha')?.addEventListener('input', updateCalc);
+    updateCalc();
 
     document.getElementById('book-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const id = `ORD-${c}-${Math.floor(1000 + Math.random() * 8999)}`;
+      const id = `DX-${mkt}-${Math.floor(1000 + Math.random() * 8999)}`;
       const gross = Math.max(1, Number(document.getElementById('bk-gross').value) || baseGross);
-      const method = document.getElementById('bk-method').value;
       const motObj = D.modesOfTransport.find((m) => m.id === (document.getElementById('bk-mot')?.value || state.agentProfile.modeOfTransport));
       let extra = `${cat.archetype} · ${cat.tiers}`;
       if (isEudr) {
         const ha = Number(document.getElementById('bk-ha')?.value) || 1;
-        const commName = document.getElementById('bk-commodity')?.value || 'Cocoa';
-        extra = `${commName} · ${ha} ha (${ha >= 4 ? 'WGS 84 Polygon' : 'GPS Point'}) · 31 Dec 2020 Cut-Off`;
+        extra = `${document.getElementById('bk-commodity')?.value || 'Cocoa'} · ${ha} ha (${ha >= 4 ? 'WGS 84 Polygon' : 'GPS Point'}) · TRACES DDS`;
       } else if (isMold) {
-        extra = `${document.getElementById('bk-area')?.value || 12} m² · ${isEU ? 'EU BPR' : 'Ghana EPA'} Compliant`;
+        extra = `${document.getElementById('bk-area')?.value || 14} m² · ${isEU ? 'EU BPR' : 'Ghana EPA'} Compliant`;
       } else if (isTransport) {
         extra = `${document.getElementById('bk-km')?.value || 8} km · Mode: ${motObj ? motObj.label : 'Car'}`;
       }
-
-      const order = {
-        id, corridor: c, catCode: cat.code,
+      state.bookings.unshift({
+        id, market: mkt, catCode: cat.code,
         title: document.getElementById('bk-title').value.trim(),
         buyer: document.getElementById('bk-buyer').value.trim(),
-        agent: `${state.agentProfile.name} (Agent)`,
-        method,
         modeOfTransport: motObj ? motObj.label : 'Virtual / Remote-Only',
-        gross, commissionPct: 15, status: 'PENDING',
-        pin: randPin(),
-        gatewayRef: isEU ? randId('pi') : randId('PSTK'),
-        recipientCode: isEU ? state.agentProfile.euAccount : state.agentProfile.ghRecipient,
-        idempotencyKey: randId(`idem_${c.toLowerCase()}`),
-        webhookVerified: false,
-        extra,
-        createdAt: new Date().toISOString()
-      };
-      state.orders.unshift(order);
-      const f = calcFees(gross, 15, c);
-      state.ledger.unshift({
-        ts: nowClock(), orderId: id, corridor: c,
-        event: `INIT ${cat.code} (${method})`, state: 'PENDING',
-        netSeller: fmt(f.netSeller, c), idem: order.idempotencyKey
+        gross, status: 'IN_ESCROW',
+        pin: String(Math.floor(1000 + Math.random() * 8999)),
+        extra, createdAt: new Date().toISOString().slice(0, 10)
       });
-      state.tab = 'orders';
+      state.tab = 'bookings';
       saveState();
       closeModal();
       render();
-      showToast(`Order ${id} created. Verify webhook to lock escrow.`);
+      showToast(`Funded ${id} in escrow! Share PIN when Agent arrives.`);
     });
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 2: ORDERS & DOUBLE-ENTRY ESCROW LEDGER
+  // TAB 2: BOOKINGS
   // ---------------------------------------------------------------------------
-  function renderOrders() {
-    const c = state.corridor;
-    const isEU = c === 'EU';
-    const filtered = state.orders.filter((o) => o.corridor === c);
-    const inEscrow = filtered.filter((o) => o.status === 'IN_ESCROW').reduce((s, o) => s + o.gross, 0);
-    const released = filtered.filter((o) => o.status === 'RELEASED').reduce((s, o) => s + o.gross, 0);
+  function renderBookings() {
+    const list = state.bookings.filter((b) => b.market === state.market);
+    return `
+      <section class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">Escrow Bookings (${list.length})</h2><p class="card-sub">Confirm 4-digit start/delivery PIN to release payout, or trigger refund-first Assurance (R-08).</p></div>
+          <span class="badge badge-teal">${state.market === 'EU' ? 'EUR' : 'GHS'}</span>
+        </div>
+      </section>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${list.length === 0 ? '<div class="card"><p class="card-sub">No bookings in this market yet. Tap <strong>Categories</strong> to book any of the 20 services.</p></div>' : list.map((b) => `
+          <article class="order-card">
+            <div class="order-top">
+              <span class="order-title">${esc(b.catCode)} · ${esc(b.title)}</span>
+              <span class="badge ${badgeClass(b.status)}">${esc(b.status)}</span>
+            </div>
+            <div class="order-meta">
+              <strong>${esc(b.id)}</strong> · PIN: <code>${esc(b.pin)}</code> · ${esc(b.buyer)}<br/>
+              Mode: <strong>${esc(b.modeOfTransport)}</strong> · ${esc(b.extra)}<br/>
+              Escrow: <strong>${fmt(b.gross, b.market)}</strong> · Agent Net (85%): <strong>${fmt(b.gross * 0.85, b.market)}</strong>
+            </div>
+            <div class="btn-row">
+              ${b.status === 'IN_ESCROW' ? `
+                <button type="button" class="btn btn-ok btn-sm" data-bact="complete" data-id="${esc(b.id)}">Confirm PIN → Release</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bact="refund" data-id="${esc(b.id)}">Assurance Refund</button>
+              ` : ''}
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // TAB 3: AGENT HUB (Mode of Transport + V1–V3)
+  // ---------------------------------------------------------------------------
+  function renderAgent() {
+    const a = state.agentProfile;
+    const isEU = state.market === 'EU';
+    const mot = D.modesOfTransport.find((m) => m.id === a.modeOfTransport) || D.modesOfTransport[4];
+    const incoming = state.bookings.filter((b) => b.market === state.market && b.status === 'IN_ESCROW');
+    const earned = state.bookings.filter((b) => b.market === state.market && b.status === 'COMPLETED').reduce((s, b) => s + b.gross * 0.85, 0);
 
     return `
       <section class="card">
         <div class="card-header">
-          <div>
-            <h2 class="card-title">${isEU ? 'Stripe Connect Escrow (EUR)' : 'Paystack / FLW Escrow (GHS)'}</h2>
-            <p class="card-sub">Step each order: Webhook Verify → PIN Confirm Delivery → Release (with Idempotency Key) or Refund.</p>
-          </div>
-          <span class="badge badge-teal">${isEU ? 'EU OÜ' : 'GH Ltd'}</span>
+          <div><h2 class="card-title">Agent Hub (UC-001 / UC-002)</h2><p class="card-sub">All service providers, couriers, taxi drivers &amp; EUDR verifiers are unified as <strong>Agents</strong>.</p></div>
+          <span class="badge badge-released">V1·V2·V3</span>
         </div>
-        <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">In Escrow</div><div class="kpi-value">${fmt(inEscrow, c)}</div></div>
-          <div class="kpi"><div class="kpi-label">Released</div><div class="kpi-value">${fmt(released, c)}</div></div>
+        <div class="kpi-grid" style="margin-bottom:10px;">
+          <div class="kpi"><div class="kpi-label">Active Funded Jobs</div><div class="kpi-value">${incoming.length}</div></div>
+          <div class="kpi"><div class="kpi-label">Net Payouts (85%)</div><div class="kpi-value">${fmt(earned, state.market)}</div></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field full"><label>Agent Name</label><input id="ag-name" value="${esc(a.name)}" /></div>
+          <div class="form-field full">
+            <label>Mode of Transport Declared at Registration</label>
+            <select id="ag-mot">
+              ${D.modesOfTransport.map((m) => `<option value="${m.id}" ${m.id === a.modeOfTransport ? 'selected' : ''}>${esc(m.label)} — ${esc(m.payload)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field full">
+            <div class="note-box">
+              <strong>Replaces leg-based dispatch (R-09):</strong><br/>
+              Radius: <strong>${mot.radiusKm ? mot.radiusKm + ' km' : 'Global / Virtual'}</strong> · Payload: <strong>${esc(mot.payload)}</strong><br/>
+              Tiers: <strong>${esc(mot.tiers.join(', '))}</strong> · Permit: <strong>${esc(mot.permit)}</strong><br/>
+              Price Band: <strong>${isEU ? `€${mot.eurPerKm[0]}–${mot.eurPerKm[1]}/km` : `GHS ${mot.ghsPerKm[0]}–${mot.ghsPerKm[1]}/km`}</strong>
+            </div>
+          </div>
         </div>
       </section>
+      <section class="card">
+        <h2 class="card-title" style="margin-bottom:6px;">Incoming Funded Jobs (${incoming.length})</h2>
+        ${incoming.length === 0 ? '<p class="card-sub">No funded jobs waiting in this market.</p>' : incoming.map((b) => `
+          <div class="order-card" style="margin-bottom:6px;">
+            <div class="order-top"><span class="order-title">${esc(b.catCode)} · ${esc(b.title)}</span><span class="badge badge-escrow">IN_ESCROW</span></div>
+            <div class="order-meta">PIN: <code>${esc(b.pin)}</code> · Payout: <strong>${fmt(b.gross * 0.85, b.market)}</strong></div>
+          </div>
+        `).join('')}
+      </section>
+    `;
+  }
 
+  // ---------------------------------------------------------------------------
+  // TAB 4: JOB OFFERS & TALENT PIPELINE (UC-004 / UC-005)
+  // ---------------------------------------------------------------------------
+  function renderJobs() {
+    return `
+      <section class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">Job Offers &amp; Talent Pipeline</h2><p class="card-sub">Open Agent roles across all 20 Dextro categories (UC-004 / UC-005).</p></div>
+          <span class="badge badge-teal">${JOB_OFFERS.length} Roles</span>
+        </div>
+      </section>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        ${filtered.length === 0 ? `<div class="card"><p class="card-sub">No ${c} orders yet. Book a service from the <strong>Market</strong> tab.</p></div>` : filtered.map((o) => {
-          const f = calcFees(o.gross, o.commissionPct, o.corridor);
+        ${JOB_OFFERS.map((j) => {
+          const applied = state.appliedJobs.includes(j.cat);
           return `
-            <article class="order-card">
-              <div class="order-top">
-                <span class="order-title">${esc(o.catCode)} · ${esc(o.title)}</span>
-                <span class="badge ${badgeClass(o.status)}">${esc(o.status)}</span>
+            <article class="cat-card">
+              <div class="cat-top">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <span class="cat-code">${j.cat}</span>
+                  <h3 class="cat-title">${esc(j.role)}</h3>
+                </div>
               </div>
-              ${stepDots(o)}
-              <div class="order-meta">
-                <strong>${esc(o.id)}</strong> · ${esc(o.method)} · PIN: <code>${esc(o.pin)}</code><br/>
-                Mode: <strong>${esc(o.modeOfTransport)}</strong> · ${esc(o.extra)}<br/>
-                Gross: <strong>${fmt(f.gross, o.corridor)}</strong> · Comm (15%): ${fmt(f.comm, o.corridor)} · Agent Net: <strong>${fmt(f.netSeller, o.corridor)}</strong><br/>
-                Ref: <code>${esc(o.gatewayRef)}</code> · Payout ID: <code>${esc(o.recipientCode)}</code>
-              </div>
-              <div class="btn-row">
-                ${o.status === 'PENDING' ? `<button type="button" class="btn btn-primary btn-sm" data-act="verify-webhook" data-id="${esc(o.id)}">Verify Webhook (${isEU ? 'Stripe-Sig' : 'x-paystack-sig'})</button>` : ''}
-                ${o.status === 'IN_ESCROW' ? `
-                  <button type="button" class="btn btn-ok btn-sm" data-act="release" data-id="${esc(o.id)}">Confirm PIN → Release</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-act="refund" data-id="${esc(o.id)}">Dispute → Refund</button>
-                ` : ''}
-                ${o.status === 'RELEASED' ? `<button type="button" class="btn btn-secondary btn-sm" data-act="replay" data-id="${esc(o.id)}">Test Duplicate Payout Block</button>` : ''}
+              <div class="cat-foot">
+                <span class="cat-meta">${esc(j.market)} · Tiers: <strong>${esc(j.tiers)}</strong></span>
+                <button type="button" class="btn ${applied ? 'btn-secondary' : 'btn-primary'} btn-sm" data-apply="${j.cat}" ${applied ? 'disabled' : ''}>${applied ? 'Applied ✓' : 'Apply'}</button>
               </div>
             </article>
           `;
         }).join('')}
       </div>
-
-      <section class="card">
-        <div class="card-header">
-          <div><h2 class="card-title">Double-Entry Internal Ledger</h2><p class="card-sub">Append-only state, gateway ref &amp; idempotency log.</p></div>
-          <button type="button" id="reset-demo-btn" class="btn btn-secondary btn-sm">Reset</button>
-        </div>
-        <div class="ledger-table-wrap">
-          <table class="ledger-table">
-            <thead><tr><th>Time</th><th>Order</th><th>Event</th><th>State</th><th>Net</th><th>Idempotency</th></tr></thead>
-            <tbody>
-              ${state.ledger.slice(0, 15).map((l) => `
-                <tr><td>${esc(l.ts)}</td><td>${esc(l.orderId)}</td><td>${esc(l.event)}</td><td><span class="badge ${badgeClass(l.state)}">${esc(l.state)}</span></td><td>${esc(l.netSeller)}</td><td><code>${esc(l.idem)}</code></td></tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
     `;
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 3: AGENT HUB (Unified Provider + Mode of Transport Declaration)
+  // TAB 5: SAFETY, CORE RULES (R-01..R-13) & COMPLIANCE PACKS (10)
   // ---------------------------------------------------------------------------
-  function renderAgent() {
-    const a = state.agentProfile;
-    const isEU = state.corridor === 'EU';
-    const mot = D.modesOfTransport.find((m) => m.id === a.modeOfTransport) || D.modesOfTransport[4];
-    const incoming = state.orders.filter((o) => o.corridor === state.corridor && o.status === 'IN_ESCROW');
-
-    return `
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Agent Profile &amp; Mode of Transport</h2>
-            <p class="card-sub">All service providers, couriers, taxi drivers &amp; EUDR verifiers register as <strong>Agents</strong> (UC-001 / UC-002).</p>
-          </div>
-          <span class="badge badge-released">V1·V2·V3</span>
-        </div>
-        <div class="form-grid">
-          <div class="form-field full">
-            <label>Agent Name</label>
-            <input id="ag-name" value="${esc(a.name)}" />
-          </div>
-          <div class="form-field full">
-            <label>Mode of Transport Declared at Registration</label>
-            <select id="ag-mot">
-              ${D.modesOfTransport.map((m) => `<option value="${m.id}" ${m.id === a.modeOfTransport ? 'selected' : ''}>${esc(m.label)} (${esc(m.payload)})</option>`).join('')}
-            </select>
-          </div>
-          <div class="form-field full">
-            <div class="note-box">
-              <strong>Selected Mode Rules (replaces leg-based pricing):</strong><br/>
-              Radius: <strong>${mot.radiusKm ? mot.radiusKm + ' km' : 'Global / Virtual'}</strong> · Payload: <strong>${esc(mot.payload)}</strong><br/>
-              Eligible Tiers: <strong>${esc(mot.tiers.join(', '))}</strong> · Permit: <strong>${esc(mot.permit)}</strong><br/>
-              Band: <strong>${isEU ? `€${mot.eurPerKm[0]}–${mot.eurPerKm[1]}/km` : `GHS ${mot.ghsPerKm[0]}–${mot.ghsPerKm[1]}/km`}</strong>
-            </div>
-          </div>
-          <div class="form-field">
-            <label>${isEU ? 'Stripe Account ID (EUR)' : 'Paystack Recipient Code (GHS)'}</label>
-            <input id="ag-payout" value="${esc(isEU ? a.euAccount : a.ghRecipient)}" />
-          </div>
-          <div class="form-field">
-            <label>My Rate (${isEU ? 'EUR/km' : 'GHS/km'})</label>
-            <input id="ag-rate" type="number" step="0.1" value="${esc(isEU ? a.ratePerKmEur : a.ratePerKmGhs)}" />
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title" style="margin-bottom:6px;">Active Escrow-Funded Jobs (${incoming.length})</h2>
-        <p class="card-sub" style="margin-bottom:8px;">Guaranteed by ${isEU ? 'Stripe Connect' : 'Paystack'} before you start travel.</p>
-        ${incoming.length === 0 ? '<p class="card-sub">No IN_ESCROW jobs in this corridor yet.</p>' : incoming.map((o) => `
-          <article class="order-card" style="margin-bottom:6px;">
-            <div class="order-top"><span class="order-title">${esc(o.title)}</span><span class="badge badge-escrow">FUNDED</span></div>
-            <div class="order-meta">PIN: <code>${esc(o.pin)}</code> · ${esc(o.extra)} · Payout: <strong>${fmt(calcFees(o.gross, 15, o.corridor).netSeller, o.corridor)}</strong></div>
-          </article>
-        `).join('')}
-      </section>
-    `;
-  }
-
-  // ---------------------------------------------------------------------------
-  // TAB 4: API & TAX (5-Step Flow | Royalty/WHT | 10 Compliance Packs)
-  // ---------------------------------------------------------------------------
-  function renderFinance() {
-    const sub = state.financeSub;
-    const isEU = state.corridor === 'EU';
+  function renderSafety() {
+    const sub = state.safetySub;
     let body = '';
-
-    if (sub === 'api') {
-      const steps = isEU ? [
-        [1, 'Step 1 · Seller KYC (Stripe Connect)', 'Create Express/Custom connected account. Stripe verifies EU ID & IBAN.', `POST https://api.stripe.com/v1/accounts\n{ "type": "express", "country": "EE",\n  "settings": { "payouts": { "schedule": { "interval": "manual" } } } }`],
-        [2, 'Step 2 · Checkout & Escrow Lock (EUR)', 'PaymentIntent with transfer_group and manual connected-account payout schedule.', `POST https://api.stripe.com/v1/payment_intents\n{ "amount": 42000, "currency": "eur", "transfer_group": "ORD-EU-1041" }`],
-        [3, 'Step 3 · Verify Stripe-Signature Webhook', 'Cryptographic HMAC check before updating order state to IN_ESCROW.', `Header: Stripe-Signature: t=...,v1=...\nEvent: payment_intent.succeeded -> IN_ESCROW`],
-        [4, 'Step 4 · Confirm Delivery → Transfers API', 'Release net EUR (minus 15% commission) using unique Idempotency-Key.', `POST https://api.stripe.com/v1/transfers\nIdempotency-Key: idem_rel_ORD-EU-1041\n{ "amount": 35700, "currency": "eur", "destination": "acct_..." }`],
-        [5, 'Step 5 · Dispute → Refunds API', 'Return full EUR amount directly to buyer card/bank.', `POST https://api.stripe.com/v1/refunds\n{ "payment_intent": "pi_3Qf8xK2eZvKYlo2C1" }`]
-      ] : [
-        [1, 'Step 1 · Agent KYC (Ghana Card + MoMo)', 'Verify Ghana Card in-app; call Paystack Transfer Recipient API for recipient_code.', `POST https://api.paystack.co/transferrecipient\n{ "type": "mobile_money", "bank_code": "MTN", "currency": "GHS" }`],
-        [2, 'Step 2 · Checkout & Escrow Lock (GHS)', 'Buyer authorizes MTN MoMo, Telecel Cash, AirtelTigo, or card prompt.', `POST https://api.paystack.co/transaction/initialize\n{ "amount": 280000, "currency": "GHS", "channels": ["mobile_money", "card"] }`],
-        [3, 'Step 3 · Verify x-paystack-signature', 'Verify HMAC-SHA512 webhook signature before updating order to IN_ESCROW.', `Header: x-paystack-signature: sha512_hmac(...)\nEvent: charge.success -> IN_ESCROW`],
-        [4, 'Step 4 · Confirm Delivery → Initiate Transfer', 'Net Payout = Gross - 15% Commission, protected by unique reference key.', `POST https://api.paystack.co/transfer\n{ "amount": 238000, "currency": "GHS", "recipient": "RCP_..." }`],
-        [5, 'Step 5 · Dispute → Refund API', 'Push GHS directly back to buyer MoMo wallet or card.', `POST https://api.paystack.co/refund\n{ "transaction": "PSTK_gh_9982410a", "currency": "GHS" }`]
-      ];
-      body = `
-        <div class="note-box"><strong>Zero Licensing Cost:</strong> Estonian OÜ (Stripe Connect) &amp; Ghanaian Ltd (Paystack/Flutterwave) never hold customer deposits on their own balance sheet — avoiding the €125,000 EU Payment Institution licence.</div>
-        ${steps.map(([n, t, d, code]) => `
-          <div class="api-step">
-            <div class="api-step-head" data-api-step="${n}"><span class="api-step-title">${esc(t)}</span><span style="font-size:11.5px;color:var(--accent);font-weight:700;">${state.openApiStep === n ? 'Hide' : 'View'}</span></div>
-            ${state.openApiStep === n ? `<div class="api-step-body"><p style="margin:0 0 6px;color:var(--text-muted);">${esc(d)}</p><div class="code-block">${esc(code)}</div></div>` : ''}
-          </div>
-        `).join('')}
-      `;
-    } else if (sub === 'royalty') {
-      const r = state.royalty;
+    if (sub === 'desk') {
       body = `
         <section class="card">
-          <h2 class="card-title" style="margin-bottom:4px;">Quarterly Royalty &amp; GRA WHT Calculator</h2>
-          <p class="card-sub" style="margin-bottom:10px;">Arm's-length Software License Fee (Ghana Ltd → Estonian OÜ) + Act 896 WHT credit.</p>
-          <div class="form-grid">
-            <div class="form-field"><label>Gross Comm (GHS)</label><input id="r-gross" type="number" value="${r.grossCommissionGhs}" /></div>
-            <div class="form-field"><label>Gateway Fees (GHS)</label><input id="r-gw" type="number" value="${r.gatewayFeesGhs}" /></div>
-            <div class="form-field"><label>Local OpEx (GHS)</label><input id="r-opex" type="number" value="${r.localOpexGhs}" /></div>
-            <div class="form-field"><label>Royalty (%)</label><input id="r-pct" type="number" value="${r.royaltyPct}" /></div>
-            <div class="form-field"><label>FX (GHS / 1 EUR)</label><input id="r-fx" type="number" step="0.1" value="${r.ghsPerEur}" /></div>
-            <div class="form-field"><label>Ghana WHT (%)</label><input id="r-wht" type="number" step="0.5" value="${r.whtPct}" /></div>
-          </div>
-          <div id="royalty-output" class="breakdown"></div>
-        </section>
-      `;
-    } else {
-      body = `
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          ${D.compliancePacks.map((p) => `
-            <div class="comp-card">
-              <div class="comp-id">${p.id}</div>
-              <div style="font-weight:700;margin:2px 0 4px;">${esc(p.title)}</div>
-              <div><strong>🇬🇭 Ghana:</strong> ${esc(p.gh)}</div>
-              <div style="margin-top:3px;"><strong>🇪🇺 EU / Estonia:</strong> ${esc(p.eu)}</div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    return `
-      <div class="subtab-row">
-        <button type="button" class="subtab-btn ${sub === 'api' ? 'active' : ''}" data-fin="api">API Flow</button>
-        <button type="button" class="subtab-btn ${sub === 'royalty' ? 'active' : ''}" data-fin="royalty">Royalty &amp; WHT</button>
-        <button type="button" class="subtab-btn ${sub === 'compliance' ? 'active' : ''}" data-fin="compliance">Compliance (10)</button>
-      </div>
-      ${body}
-    `;
-  }
-
-  function updateRoyaltyOutput() {
-    const out = document.getElementById('royalty-output');
-    if (!out) return;
-    const r = state.royalty;
-    const netComm = Math.max(0, r.grossCommissionGhs - r.gatewayFeesGhs - r.localOpexGhs);
-    const royGhs = netComm * (r.royaltyPct / 100);
-    const royEur = r.ghsPerEur > 0 ? royGhs / r.ghsPerEur : 0;
-    const whtEur = royEur * (r.whtPct / 100);
-    const netWire = Math.max(0, royEur - whtEur);
-    out.innerHTML = `
-      <div class="breakdown-row"><span>Net Commission Pool</span><strong>${fmt(netComm, 'GH')}</strong></div>
-      <div class="breakdown-row"><span>Quarterly Royalty (${r.royaltyPct}%)</span><span>${fmt(royGhs, 'GH')} / ${fmt(royEur, 'EU')}</span></div>
-      <div class="breakdown-row"><span>Less: Ghana WHT (${r.whtPct}%)</span><span>− ${fmt(whtEur, 'EU')}</span></div>
-      <div class="breakdown-row total"><span>Net Wire to Estonian OÜ</span><span>${fmt(netWire, 'EU')}</span></div>
-    `;
-  }
-
-  // ---------------------------------------------------------------------------
-  // TAB 5: LAUNCH (Checklist | Editable Intercompany Agreement | Safety Desk)
-  // ---------------------------------------------------------------------------
-  const CHECKLIST_EE = [
-    ['ee_id', 'Estonian ID / Residence Permit / Smart-ID (no e-Residency needed)'],
-    ['ee_reg', 'Incorporate OÜ online (€265 fee; €0.01 min capital; 1–3 days)'],
-    ['ee_addr', 'Legal address in Estonia (€0 with landlord consent)'],
-    ['ee_bank', 'Open EU bank account (LHV, Swedbank, Wise, Payoneer)'],
-    ['ee_stripe', 'Activate Stripe Connect under Estonian OÜ'],
-    ['ee_acc', 'Estonian cloud accountant (€50–€100/mo once active)']
-  ];
-  const CHECKLIST_GH = [
-    ['gh_card', 'Founder Ghana Card (PIN = individual GRA TIN)'],
-    ['gh_pass', 'Ghanaian Passport scan (bank KYC)'],
-    ['gh_permit', 'Estonian Residence Permit + proof of address'],
-    ['gh_codir', 'Ghana-resident Co-Director (Act 992; no GIPC foreign minimum)'],
-    ['gh_form26', 'Form 26A, Constitution & Beneficial Ownership declarations'],
-    ['gh_orc', 'ORC filing (GHS 585 + 1% stamp duty + ~GHS 80 name search)'],
-    ['gh_sec', 'Company Secretary consent letter'],
-    ['gh_aud', 'Licensed Ghanaian Auditor consent letter (Act 992)'],
-    ['gh_bank', 'Corporate GHS bank account (Ecobank, Stanbic, GCB)'],
-    ['gh_psp', 'Paystack / Flutterwave Registered Business + Transfers API'],
-    ['ic_signed', 'Signed Intercompany Software License Agreement (OÜ → Ltd)']
-  ];
-
-  function buildAgreementText() {
-    const a = state.agreement;
-    return `INTERCOMPANY SOFTWARE LICENSE AND PLATFORM OPERATION AGREEMENT
-
-Effective Date: ${a.effDate}
-
-BETWEEN:
-1. ${a.eeName} (Estonia Registry Code: ${a.eeCode}), ${a.eeAddr} ("Licensor" / "Parent"); and
-2. ${a.ghName} (Ghana Act 992, ORC: ${a.ghOrc}, TIN: ${a.ghTin}), ${a.ghAddr} ("Licensee" / "Local Operator").
-
-1. TERRITORY & PLATFORM: Republic of Ghana (+ African expansion via Schedule A) for the ${a.appName} platform (20 categories A1–E2, unified Agent model, Mode-of-Transport dispatch & EUDR verification).
-2. IP OWNERSHIP: Licensor retains 100% ownership of source code, algorithms, UI/UX, and trademarks. Non-exclusive, revocable license to Licensee.
-3. ESCROW ROLE: Strictly software marketplace facilitators; customer funds held exclusively by licensed PSPs (Stripe Connect in EU; Paystack/Flutterwave in Ghana). Zero commingling.
-4. ROYALTY & WHT: Quarterly license fee of ${a.royaltyPct}% of Net Platform Commission Revenue, invoiced in EUR. Licensee deducts statutory Ghana WHT (Act 896), remits to GRA, and provides WHT Credit Certificate within 30 days.
-5. DATA & KYC: Dual compliance with Ghana Data Protection Act (Act 843), EU GDPR (2016/679), Estonian IKS & EUDR (EU 2023/1115).
-6. LAW & DISPUTES: Laws of Estonia; arbitration in Tallinn.
-
-Licensor: ${a.eeName} — ${a.founderName}, Management Board
-Licensee: ${a.ghName} — ${a.coDirName}, Director`;
-  }
-
-  function renderLaunch() {
-    const sub = state.launchSub;
-    let body = '';
-
-    if (sub === 'setup') {
-      const all = [...CHECKLIST_EE, ...CHECKLIST_GH];
-      const done = all.filter(([k]) => state.checklist[k]).length;
-      const pct = Math.round((done / all.length) * 100);
-      body = `
-        <section class="card">
-          <div class="card-header"><div><h2 class="card-title">Launch Readiness</h2><p class="card-sub">${done}/${all.length} incorporation steps complete.</p></div><span class="badge badge-teal">${pct}%</span></div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-        </section>
-        <section class="card">
-          <h2 class="card-title" style="margin-bottom:6px;">🇪🇪 Estonia Parent (OÜ)</h2>
-          <div class="check-list">${CHECKLIST_EE.map(([k, l]) => `<label class="check-item ${state.checklist[k] ? 'checked' : ''}"><input type="checkbox" data-check="${k}" ${state.checklist[k] ? 'checked' : ''} /><span>${esc(l)}</span></label>`).join('')}</div>
-        </section>
-        <section class="card">
-          <h2 class="card-title" style="margin-bottom:6px;">🇬🇭 Ghana Subsidiary (Ltd · Act 992)</h2>
-          <div class="check-list">${CHECKLIST_GH.map(([k, l]) => `<label class="check-item ${state.checklist[k] ? 'checked' : ''}"><input type="checkbox" data-check="${k}" ${state.checklist[k] ? 'checked' : ''} /><span>${esc(l)}</span></label>`).join('')}</div>
-        </section>
-        <section class="card">
-          <h2 class="card-title" style="margin-bottom:6px;">Expansion Roadmap</h2>
-          <div class="roadmap-item"><div class="roadmap-phase">Phase 1 (Months 1–3)</div><div class="roadmap-desc">Estonia OÜ + Stripe Connect (EUR) &amp; Ghana Ltd + Paystack/FLW (GHS).</div></div>
-          <div class="roadmap-item"><div class="roadmap-phase">Phase 2 (Months 4–12)</div><div class="roadmap-desc">Nigeria (CAC/NGN) &amp; Francophone West Africa (XOF Orange Money, Wave, MTN MoMo).</div></div>
-          <div class="roadmap-item"><div class="roadmap-phase">Phase 3 (Year 2+)</div><div class="roadmap-desc">Kenya/Tanzania (M-Pesa), South Africa (EFT), or Enterprise Aggregator.</div></div>
-        </section>
-      `;
-    } else if (sub === 'agreement') {
-      const a = state.agreement;
-      body = `
-        <section class="card">
-          <h2 class="card-title" style="margin-bottom:8px;">Intercompany Agreement</h2>
-          <div class="form-grid">
-            <div class="form-field full"><label>Estonian Parent (OÜ)</label><input data-ag="eeName" value="${esc(a.eeName)}" /></div>
-            <div class="form-field"><label>EE Registry Code</label><input data-ag="eeCode" value="${esc(a.eeCode)}" /></div>
-            <div class="form-field"><label>Royalty (%)</label><input data-ag="royaltyPct" type="number" value="${esc(a.royaltyPct)}" /></div>
-            <div class="form-field full"><label>Ghana Subsidiary (Ltd)</label><input data-ag="ghName" value="${esc(a.ghName)}" /></div>
-            <div class="form-field"><label>ORC Number</label><input data-ag="ghOrc" value="${esc(a.ghOrc)}" /></div>
-            <div class="form-field"><label>Company TIN</label><input data-ag="ghTin" value="${esc(a.ghTin)}" /></div>
-          </div>
-          <div class="btn-row">
-            <button type="button" id="copy-ag-btn" class="btn btn-primary btn-sm">Copy Text</button>
-            <button type="button" id="dl-ag-btn" class="btn btn-secondary btn-sm">Download .txt</button>
-          </div>
-        </section>
-        <section class="card">
-          <div id="ag-preview" class="agreement-preview">${esc(buildAgreementText())}</div>
-        </section>
-      `;
-    } else {
-      body = `
-        <section class="card">
-          <h2 class="card-title" style="margin-bottom:6px;">Safety Desk &amp; Emergency Lines (R-07)</h2>
-          <div class="note-box"><strong>🇪🇺 Estonia / EU:</strong> Emergency <strong>112</strong><br/><strong>🇬🇭 Ghana:</strong> Emergency <strong>112</strong> · Ambulance <strong>193</strong> · Police <strong>191</strong></div>
+          <h2 class="card-title" style="margin-bottom:6px;">Safety Desk &amp; SOS (UC-015 · R-07)</h2>
+          <div class="note-box"><strong>🇬🇭 Ghana:</strong> Emergency <strong>112</strong> · Ambulance <strong>193</strong> · Police <strong>191</strong><br/><strong>🇪🇺 Estonia / EU:</strong> Emergency <strong>112</strong></div>
           <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
-            ${state.sosAlerts.length === 0 ? '<p class="card-sub">No SOS alerts triggered. Tap red <strong>SOS</strong> in the top bar to test.</p>' : state.sosAlerts.map((s) => `<div class="order-card"><div class="order-top"><strong style="color:var(--danger);">SOS · ${esc(s.corridor)}</strong><span class="badge badge-refunded">${esc(s.ts)}</span></div><div class="order-meta">${esc(s.note)}</div></div>`).join('')}
+            ${state.sosAlerts.length === 0 ? '<p class="card-sub">No active SOS alerts. Tap red <strong>SOS</strong> in the top bar anytime.</p>' : state.sosAlerts.map((s) => `<div class="order-card"><div class="order-top"><strong style="color:var(--danger);">SOS · ${esc(s.market)}</strong><span class="badge badge-refunded">${esc(s.ts)}</span></div><div class="order-meta">${esc(s.note)}</div></div>`).join('')}
           </div>
         </section>
       `;
+    } else if (sub === 'rules') {
+      body = `<div style="display:flex;flex-direction:column;gap:6px;">${CORE_RULES.map(([id, text]) => `<div class="comp-card"><div class="comp-id">${id}</div><div>${esc(text)}</div></div>`).join('')}</div>`;
+    } else {
+      body = `<div style="display:flex;flex-direction:column;gap:8px;">${D.compliancePacks.map((p) => `<div class="comp-card"><div class="comp-id">${p.id}</div><div style="font-weight:700;margin:2px 0 4px;">${esc(p.title)}</div><div><strong>🇬🇭 Ghana:</strong> ${esc(p.gh)}</div><div style="margin-top:3px;"><strong>🇪🇺 EU / Estonia:</strong> ${esc(p.eu)}</div></div>`).join('')}</div>`;
     }
-
     return `
       <div class="subtab-row">
-        <button type="button" class="subtab-btn ${sub === 'setup' ? 'active' : ''}" data-lch="setup">Setup</button>
-        <button type="button" class="subtab-btn ${sub === 'agreement' ? 'active' : ''}" data-lch="agreement">Agreement</button>
-        <button type="button" class="subtab-btn ${sub === 'safety' ? 'active' : ''}" data-lch="safety">Safety (${state.sosAlerts.length})</button>
+        <button type="button" class="subtab-btn ${sub === 'desk' ? 'active' : ''}" data-saf="desk">SOS (${state.sosAlerts.length})</button>
+        <button type="button" class="subtab-btn ${sub === 'rules' ? 'active' : ''}" data-saf="rules">Rules (13)</button>
+        <button type="button" class="subtab-btn ${sub === 'compliance' ? 'active' : ''}" data-saf="compliance">Laws (10)</button>
       </div>
       ${body}
     `;
   }
 
   // ---------------------------------------------------------------------------
-  // MAIN RENDER & LISTENERS
+  // RENDER LOOP & EVENTS
   // ---------------------------------------------------------------------------
   function render() {
     document.documentElement.dataset.theme = state.theme;
     document.querySelectorAll('.corridor-tab').forEach((b) => {
-      const a = b.dataset.corridor === state.corridor;
+      const a = b.dataset.market === state.market;
       b.classList.toggle('active', a);
       b.setAttribute('aria-selected', String(a));
     });
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
 
-    const sub = document.getElementById('corridor-subtitle');
-    if (sub) {
-      sub.textContent = state.corridor === 'EU'
-        ? 'Estonia OÜ · EUR · Stripe Connect'
-        : 'Ghana Ltd · GHS · Paystack / FLW';
-    }
+    const sub = document.getElementById('market-subtitle');
+    if (sub) sub.textContent = state.market === 'EU' ? 'Estonia / EU · EUR · 20 Categories' : 'Ghana · GHS · 20 Categories';
 
     const main = document.getElementById('main-content');
-    if (state.tab === 'market') main.innerHTML = renderMarket();
-    else if (state.tab === 'orders') main.innerHTML = renderOrders();
+    if (state.tab === 'home') main.innerHTML = renderHome();
+    else if (state.tab === 'bookings') main.innerHTML = renderBookings();
     else if (state.tab === 'agent') main.innerHTML = renderAgent();
-    else if (state.tab === 'finance') main.innerHTML = renderFinance();
-    else if (state.tab === 'launch') main.innerHTML = renderLaunch();
+    else if (state.tab === 'jobs') main.innerHTML = renderJobs();
+    else if (state.tab === 'safety') main.innerHTML = renderSafety();
 
-    // Wire dynamic events
-    document.getElementById('market-search')?.addEventListener('input', (e) => {
+    document.getElementById('cat-search')?.addEventListener('input', (e) => {
       state.search = e.target.value;
       render();
-      const el = document.getElementById('market-search');
+      const el = document.getElementById('cat-search');
       if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
     });
     document.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => { state.groupFilter = b.dataset.group; render(); }));
     document.querySelectorAll('[data-book]').forEach((b) => b.addEventListener('click', () => openBookingModal(b.dataset.book)));
 
-    document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
-      const ord = state.orders.find((o) => o.id === b.dataset.id);
+    document.querySelectorAll('[data-bact]').forEach((b) => b.addEventListener('click', () => {
+      const ord = state.bookings.find((x) => x.id === b.dataset.id);
       if (!ord) return;
-      const f = calcFees(ord.gross, ord.commissionPct, ord.corridor);
-      const act = b.dataset.act;
-      if (act === 'verify-webhook') {
-        ord.webhookVerified = true;
-        ord.status = 'IN_ESCROW';
-        state.ledger.unshift({ ts: nowClock(), orderId: ord.id, corridor: ord.corridor, event: ord.corridor === 'EU' ? 'WEBHOOK payment_intent.succeeded' : 'WEBHOOK charge.success', state: 'IN_ESCROW', netSeller: fmt(f.netSeller, ord.corridor), idem: ord.idempotencyKey });
-        showToast(`Signature valid! ${ord.id} is IN_ESCROW.`);
-      } else if (act === 'release') {
-        ord.status = 'RELEASED';
-        ord.idempotencyKey = `idem_rel_${ord.id}`;
-        state.ledger.unshift({ ts: nowClock(), orderId: ord.id, corridor: ord.corridor, event: ord.corridor === 'EU' ? 'STRIPE TRANSFER RELEASE' : 'PAYSTACK TRANSFER RELEASE', state: 'RELEASED', netSeller: fmt(f.netSeller, ord.corridor), idem: ord.idempotencyKey });
-        showToast(`PIN verified. Released ${fmt(f.netSeller, ord.corridor)} to Agent.`);
-      } else if (act === 'refund') {
+      if (b.dataset.bact === 'complete') {
+        ord.status = 'COMPLETED';
+        showToast(`PIN confirmed! Released ${fmt(ord.gross * 0.85, ord.market)} to Agent.`);
+      } else {
         ord.status = 'REFUNDED';
-        ord.idempotencyKey = `idem_ref_${ord.id}`;
-        state.ledger.unshift({ ts: nowClock(), orderId: ord.id, corridor: ord.corridor, event: ord.corridor === 'EU' ? 'STRIPE REFUND' : 'PAYSTACK REFUND', state: 'REFUNDED', netSeller: fmt(0, ord.corridor), idem: ord.idempotencyKey });
-        showToast(`Refunded ${fmt(ord.gross, ord.corridor)} to buyer.`);
-      } else if (act === 'replay') {
-        showToast(`BLOCKED by Idempotency-Key (${ord.idempotencyKey}). No duplicate payout!`);
-        return;
+        showToast(`Refund-first Assurance triggered (${fmt(ord.gross, ord.market)}).`);
       }
       saveState();
       render();
     }));
 
-    document.getElementById('reset-demo-btn')?.addEventListener('click', () => {
-      state = structuredClone(DEFAULT_STATE);
-      saveState();
-      render();
-      showToast('Demo state reset.');
-    });
-
     document.getElementById('ag-name')?.addEventListener('input', (e) => { state.agentProfile.name = e.target.value; saveState(); });
-    document.getElementById('ag-mot')?.addEventListener('change', (e) => { state.agentProfile.modeOfTransport = e.target.value; saveState(); render(); showToast('Mode of Transport updated.'); });
-    document.getElementById('ag-payout')?.addEventListener('input', (e) => {
-      if (state.corridor === 'EU') state.agentProfile.euAccount = e.target.value;
-      else state.agentProfile.ghRecipient = e.target.value;
-      saveState();
-    });
-    document.getElementById('ag-rate')?.addEventListener('input', (e) => {
-      if (state.corridor === 'EU') state.agentProfile.ratePerKmEur = Number(e.target.value) || 0;
-      else state.agentProfile.ratePerKmGhs = Number(e.target.value) || 0;
-      saveState();
-    });
+    document.getElementById('ag-mot')?.addEventListener('change', (e) => { state.agentProfile.modeOfTransport = e.target.value; saveState(); render(); showToast('Mode of Transport saved.'); });
 
-    document.querySelectorAll('[data-fin]').forEach((b) => b.addEventListener('click', () => { state.financeSub = b.dataset.fin; saveState(); render(); }));
-    document.querySelectorAll('[data-lch]').forEach((b) => b.addEventListener('click', () => { state.launchSub = b.dataset.lch; saveState(); render(); }));
-    document.querySelectorAll('[data-api-step]').forEach((el) => el.addEventListener('click', () => {
-      const n = Number(el.dataset.apiStep);
-      state.openApiStep = state.openApiStep === n ? 0 : n;
-      render();
+    document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
+      if (!state.appliedJobs.includes(b.dataset.apply)) {
+        state.appliedJobs.push(b.dataset.apply);
+        saveState();
+        render();
+        showToast(`Application submitted for ${b.dataset.apply}!`);
+      }
     }));
 
-    if (state.tab === 'finance' && state.financeSub === 'royalty') {
-      [['r-gross', 'grossCommissionGhs'], ['r-gw', 'gatewayFeesGhs'], ['r-opex', 'localOpexGhs'], ['r-pct', 'royaltyPct'], ['r-fx', 'ghsPerEur'], ['r-wht', 'whtPct']].forEach(([id, k]) => {
-        document.getElementById(id)?.addEventListener('input', (e) => { state.royalty[k] = Number(e.target.value) || 0; saveState(); updateRoyaltyOutput(); });
-      });
-      updateRoyaltyOutput();
-    }
-
-    document.querySelectorAll('[data-check]').forEach((cb) => cb.addEventListener('change', () => { state.checklist[cb.dataset.check] = cb.checked; saveState(); render(); }));
-    document.querySelectorAll('[data-ag]').forEach((inp) => inp.addEventListener('input', () => {
-      state.agreement[inp.dataset.ag] = inp.value;
-      saveState();
-      const p = document.getElementById('ag-preview');
-      if (p) p.textContent = buildAgreementText();
-    }));
-    document.getElementById('copy-ag-btn')?.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(buildAgreementText()); showToast('Copied agreement!'); } catch { showToast('Copy failed.'); }
-    });
-    document.getElementById('dl-ag-btn')?.addEventListener('click', () => {
-      const blob = new Blob([buildAgreementText()], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'Dextro_Estonia_Ghana_Intercompany_Agreement.txt'; a.click(); URL.revokeObjectURL(url);
-    });
+    document.querySelectorAll('[data-saf]').forEach((b) => b.addEventListener('click', () => { state.safetySub = b.dataset.saf; saveState(); render(); }));
   }
 
-  // Global bar listeners
-  document.querySelectorAll('.corridor-tab').forEach((b) => b.addEventListener('click', () => { state.corridor = b.dataset.corridor; saveState(); render(); }));
+  document.querySelectorAll('.corridor-tab').forEach((b) => b.addEventListener('click', () => { state.market = b.dataset.market; saveState(); render(); }));
   document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; saveState(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); }));
   document.getElementById('theme-btn')?.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); });
   document.getElementById('modal-backdrop')?.addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
 
   document.getElementById('sos-btn')?.addEventListener('click', () => {
-    const isEU = state.corridor === 'EU';
+    const isEU = state.market === 'EU';
     openModal(`
-      <div class="card-header"><div><h2 class="card-title" style="color:var(--danger);">Emergency SOS &amp; Safety Desk (R-07)</h2><p class="card-sub">Safety before money. Leave unsafe situations immediately with zero penalty.</p></div><button type="button" class="btn btn-secondary btn-sm" id="modal-close">✕</button></div>
+      <div class="card-header"><div><h2 class="card-title" style="color:var(--danger);">Emergency SOS (R-07)</h2><p class="card-sub">Safety before money. Leave unsafe situations immediately with zero penalty.</p></div><button type="button" class="btn btn-secondary btn-sm" id="modal-close">✕</button></div>
       <div class="note-box" style="margin-bottom:10px;"><strong>${isEU ? 'Estonia / EU Emergency: 112' : 'Ghana Emergency: 112 · Ambulance: 193 · Police: 191'}</strong></div>
       <button type="button" id="trigger-sos" class="btn btn-danger" style="width:100%;">Send Live SOS Alert to Safety Desk</button>
     `);
     document.getElementById('modal-close')?.addEventListener('click', closeModal);
     document.getElementById('trigger-sos')?.addEventListener('click', () => {
-      state.sosAlerts.unshift({ corridor: state.corridor, ts: nowClock(), note: `Live SOS triggered by ${state.agentProfile.name}. Safety Desk notified.` });
-      state.tab = 'launch';
-      state.launchSub = 'safety';
+      const d = new Date();
+      const ts = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      state.sosAlerts.unshift({ market: state.market, ts, note: `SOS triggered by ${state.agentProfile.name}. Safety Desk alerted.` });
+      state.tab = 'safety';
+      state.safetySub = 'desk';
       saveState();
       closeModal();
       render();
@@ -914,7 +602,6 @@ Licensee: ${a.ghName} — ${a.coDirName}, Director`;
     });
   });
 
-  // PWA install prompt
   const installBtn = document.getElementById('install-btn');
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; if (installBtn) installBtn.hidden = false; });
   installBtn?.addEventListener('click', async () => {

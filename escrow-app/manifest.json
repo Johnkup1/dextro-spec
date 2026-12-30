@@ -1,14 +1,14 @@
 {
-  "name": "Dextro Escrow — Estonia & Ghana",
-  "short_name": "Dextro Escrow",
-  "description": "Dual-entity Estonia OÜ & Ghana Ltd escrow simulator, API flow inspector, transfer-pricing calculator, launch checklist, and intercompany agreement app.",
+  "name": "Dextro — Services, Mobility & EUDR",
+  "short_name": "Dextro",
+  "description": "Dextro v2.0 multi-category services, mobility (dispatch & Bolt-style taxi), mold remediation, and EUDR export verification app for Ghana & Estonia/EU.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0F172A",
   "theme_color": "#0F766E",
-  "categories": ["finance", "business", "productivity"],
+  "categories": ["lifestyle", "business", "productivity"],
   "icons": [
     {
       "src": "./icons/icon-192.png",

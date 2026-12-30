@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Dextro v2.0 — 20-category Ghana & Estonia/EU marketplace with unified Agents, Mode-of-Transport dispatch, EUDR export verification, and dual-gateway escrow (Stripe Connect & Paystack/Flutterwave)." />
-  <title>Dextro v2.0 — Ghana &amp; Estonia/EU</title>
+  <meta name="description" content="Dextro v2.0 — All 20 service categories (A1–E2), unified Agents, Mode-of-Transport dispatch, Bolt-style taxi, house mold treatment & EUDR export verification." />
+  <title>Dextro — All 20 Categories (v2.0)</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -16,13 +16,12 @@
 </head>
 <body>
   <div class="device-shell">
-    <!-- Top App Bar -->
     <header class="app-bar">
       <div class="app-bar-left">
         <div class="brand-badge" aria-hidden="true">D</div>
         <div class="brand-text">
-          <div class="brand-title">Dextro v2.0</div>
-          <div class="brand-subtitle" id="corridor-subtitle">Estonia OÜ · EUR · Stripe Connect</div>
+          <div class="brand-title">Dextro</div>
+          <div class="brand-subtitle" id="market-subtitle">Ghana · GHS · All 20 Categories</div>
         </div>
       </div>
       <div class="app-bar-actions">
@@ -32,50 +31,45 @@
       </div>
     </header>
 
-    <!-- Dual-Entity Corridor Switcher -->
-    <div class="corridor-strip" role="tablist" aria-label="Select payment corridor">
-      <button type="button" class="corridor-tab active" data-corridor="EU" role="tab" aria-selected="true">
-        <span aria-hidden="true">🇪🇺</span>
-        <span>Estonia OÜ (EUR · Stripe)</span>
-      </button>
-      <button type="button" class="corridor-tab" data-corridor="GH" role="tab" aria-selected="false">
+    <div class="corridor-strip" role="tablist" aria-label="Select market region">
+      <button type="button" class="corridor-tab active" data-market="GH" role="tab" aria-selected="true">
         <span aria-hidden="true">🇬🇭</span>
-        <span>Ghana Ltd (GHS · Paystack)</span>
+        <span>Ghana (GHS)</span>
+      </button>
+      <button type="button" class="corridor-tab" data-market="EU" role="tab" aria-selected="false">
+        <span aria-hidden="true">🇪🇺</span>
+        <span>Estonia / EU (EUR)</span>
       </button>
     </div>
 
-    <!-- Main Content -->
     <main class="content" id="main-content" tabindex="-1"></main>
 
-    <!-- Booking / SOS Modal -->
     <div id="modal-backdrop" class="modal-backdrop" hidden>
       <div id="modal-sheet" class="modal-sheet" role="dialog" aria-modal="true"></div>
     </div>
 
-    <!-- Toast Feedback -->
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Android 5-Tab Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Primary navigation">
-      <button type="button" class="nav-btn active" data-tab="market">
+      <button type="button" class="nav-btn active" data-tab="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span>Market</span>
+        <span>Categories</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="orders">
+      <button type="button" class="nav-btn" data-tab="bookings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        <span>Orders</span>
+        <span>Bookings</span>
       </button>
       <button type="button" class="nav-btn" data-tab="agent">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         <span>Agent</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="finance">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        <span>API &amp; Tax</span>
+      <button type="button" class="nav-btn" data-tab="jobs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        <span>Jobs</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="launch">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Launch</span>
+      <button type="button" class="nav-btn" data-tab="safety">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Safety</span>
       </button>
     </nav>
   </div>
