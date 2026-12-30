@@ -1,8 +1,9 @@
-const CACHE_NAME = 'dextro-escrow-v1';
+const CACHE_NAME = 'dextro-escrow-v2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './data-v2.js',
   './app.js',
   './manifest.json',
   './icons/icon-192.png',
