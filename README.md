@@ -1,30 +1,14 @@
-# Dextro — Use Case Specification v1.0 (Deduplicated App)
+# Dextro — Multi-Category Services Platform App
 
-An interactive, zero-build static web app presenting the deduplicated **Dextro Use Case Specification v1.0** (`UC-001` through `UC-040`).
+An interactive, zero-build web application built from the **deduplicated Dextro Use Case Specification v1.0** (`UC-001`–`UC-040`).
 
-## What Was Deduplicated
-- **39,584 raw words → 33,989 structured words** (−5,595 words / −14.1%)
-- **90 repeated statutory citations → 27 canonical entries** grouped into **9 Compliance Packs (`COMP-*`)** (including 3 exact intra-cell duplicates removed in `UC-004`, `UC-005`, and `UC-027`)
-- **12 cross-cutting Core Rules (`R-01`–`R-12`)** hoisted into a single Registry instead of repeated across 8–16 use cases each
-- **160 redundant UC metadata header rows** removed (plus running headers/footers, Word TOC placeholders, and duplicate index listings)
+- **Live App:** https://johnkup1.github.io/dextro-spec/
+- **Deduplicated Spec Explorer:** https://johnkup1.github.io/dextro-spec/spec.html
+- **Deduplicated Markdown Spec:** `Dextro_Use_Case_Specification_v1_0_Deduplicated.md`
 
-## Features
-- **Overview & Redundancy Audit** — Before/after summary, platform thesis, retained vs. new capabilities, and design principles
-- **Use Cases Explorer (`UC-001`–`UC-040`)** — Full-text instant search (`/`), Part/Module/Core Rule filters, bookmarks (`localStorage`), Copy Markdown, deep links (`#uc/UC-015`)
-- **Core Rules & Compliance Registry** — `R-01`–`R-12`, Verification Tiers (`V1`–`V3`), and `COMP-*` packs with clickable UC references
-- **Categories Coverage Matrix (`A1`–`C2`)** — All 14 categories filterable by engagement archetype
-- **Price Bands & Live Escrow/Commission Calculator** — Real-time GHS band validation, Rider leg fees (`10–30 GHS/km`), pass-through materials, tips, and 15% earner commission breakdown
-- **Architecture, CRUD Matrix, Edge Cases & Glossary** — Appendices B, C, F & G
-- **Open Questions & Markdown Export** — Appendix H plus downloadable `Dextro_Use_Case_Specification_v1_0_Deduplicated.md`
-
-## Run Locally
-Open `index.html` directly in any browser, or serve locally:
-```bash
-python3 -m http.server 8000
-```
-
-## Deploy to GitHub Pages
-1. Push this repository to GitHub (branch `main`).
-2. Go to **Settings → Pages → Build and deployment**.
-3. Set **Source** to `Deploy from a branch`, **Branch** to `main`, and folder to `/ (root)`.
-4. Save — your app will be live at `https://<your-username>.github.io/<repo-name>/`.
+## Core Roles & Workflows (Shared Live State in `localStorage`)
+- **Seeker:** Discover & smart-match 14 verified Provider categories (`A1`–`C2`), emergency triage for Medical (`UC-034`) & Counselling (`UC-027`), escrow-before-notification bookings across 5 archetypes, guardian consent gate (`R-06`), 4-digit start codes, return Rider booking, restricted-content reviews, disputes & refund-first Assurance claims, loyalty rewards/referrals, and Job Offers.
+- **Provider:** Incoming escrow-funded orders, 4-digit start-code check-in, custody-order Ready trigger, lone-worker check-in, server-style band-enforced pricing editor (`UC-006`), `V1–V3` verification checklist (`UC-001`), and append-only payout ledger net of 15% earner commission (`UC-018`).
+- **Rider:** Custody-order pickup & return legs with tamper-seal codes, independent leg-based payouts (`UC-016`), and band-enforced `GHS 10–30/km` rate editor (`UC-002`).
+- **Admin & Safety Desk:** Live SOS & safeguarding alert queue (`UC-015`), dispute & refund-first Assurance resolution (`UC-017`/`UC-019`), Job Offers & Talent Pipeline (`UC-004`/`UC-005`), and configurable commission & Rider band defaults (`UC-037`).
+- **Access & Language (`UC-022`):** English / Twi / Ga / Ewe / Hausa greeting switcher, Low-data mode, Large text mode, and Dark/Light theme.
