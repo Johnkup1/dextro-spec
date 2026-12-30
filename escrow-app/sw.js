@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dextro-v2-app-v3';
+const CACHE_NAME = 'dextro-v2-app-v4';
 const ASSETS = [
   './',
   './index.html',

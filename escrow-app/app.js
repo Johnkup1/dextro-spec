@@ -40,6 +40,9 @@
     { cat: 'B7', role: 'Licensed Paramedics & Clinicians', tiers: 'V1 V2 V3 + Licence', market: 'GH & EE' },
     { cat: 'B8', role: 'House Mold Remediation & Damp Technicians', tiers: 'V1 V2 V3 (BPR/EPA)', market: 'GH & EE' },
     { cat: 'B9', role: 'Solar, Generator, Borehole, Tank, CCTV & Sauna Techs', tiers: 'V1 V2 (V3 home)', market: 'GH & EE' },
+    { cat: 'B10', role: 'Nannies, Babysitters & House Helps', tiers: 'V1 V2 V3 (no minors)', market: 'GH & EE' },
+    { cat: 'B11', role: 'Licensed Unarmed House Security Guards', tiers: 'V1 V2 V3 + L.I.1571 / Turvaseadus', market: 'GH & EE' },
+    { cat: 'B12', role: 'Caregivers (Elderly, Disability & Recovery)', tiers: 'V1 V2 V3 + First Aid', market: 'GH & EE' },
     { cat: 'C1', role: 'Phone/Laptop Repairers & IT Professionals', tiers: 'V1 V2', market: 'GH & EU' },
     { cat: 'C2', role: 'Qualified Auto-Mechanics, EV Techs & Tow Operators', tiers: 'V1 V2', market: 'GH & EU' },
     { cat: 'D1', role: 'Dispatch Riders & Couriers (Foot/Bike/Moto/Trike/Van)', tiers: 'V1 V2', market: 'GH & EE' },
@@ -164,9 +167,9 @@
     const q = state.search.trim().toLowerCase();
 
     const chips = [
-      ['ALL', 'All (20)'],
+      ['ALL', 'All (23)'],
       ['A', 'A · Edu (5)'],
-      ['B', 'B · Home (9)'],
+      ['B', 'B · Home (12)'],
       ['C', 'C · Repairs (2)'],
       ['D', 'D · Mobility (2)'],
       ['E', 'E · EUDR/Trade (2)']
@@ -215,7 +218,7 @@
       <section class="card">
         <div class="card-header" style="margin-bottom:6px;">
           <div>
-            <h2 class="card-title">All 20 Dextro v2.0 Categories</h2>
+            <h2 class="card-title">All 23 Dextro v2.0 Categories</h2>
             <p class="card-sub">Every service provider is an <strong>Agent</strong>. Transport uses the <strong>Mode of Transport</strong> declared at registration.</p>
           </div>
           <span class="badge badge-teal">A1–E2</span>
@@ -510,7 +513,7 @@
       <div class="subtab-row">
         <button type="button" class="subtab-btn ${sub === 'desk' ? 'active' : ''}" data-saf="desk">SOS (${state.sosAlerts.length})</button>
         <button type="button" class="subtab-btn ${sub === 'rules' ? 'active' : ''}" data-saf="rules">Rules (13)</button>
-        <button type="button" class="subtab-btn ${sub === 'compliance' ? 'active' : ''}" data-saf="compliance">Laws (10)</button>
+        <button type="button" class="subtab-btn ${sub === 'compliance' ? 'active' : ''}" data-saf="compliance">Laws (12)</button>
       </div>
       ${body}
     `;
@@ -529,7 +532,7 @@
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
 
     const sub = document.getElementById('market-subtitle');
-    if (sub) sub.textContent = state.market === 'EU' ? 'Estonia / EU · EUR · 20 Categories' : 'Ghana · GHS · 20 Categories';
+    if (sub) sub.textContent = state.market === 'EU' ? 'Estonia / EU · EUR · 23 Categories' : 'Ghana · GHS · 23 Categories';
 
     const main = document.getElementById('main-content');
     if (state.tab === 'home') main.innerHTML = renderHome();
