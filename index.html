@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dextro — Deduplicated Use Case Specification v1.0</title>
+  <meta name="description" content="Interactive, redundancy-free explorer for the Dextro Use Case Specification v1.0 (UC-001 to UC-040), Core Rules, Compliance Packs, Categories, and Escrow Pricing Calculator." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="mobile-header">
+      <button type="button" id="menu-toggle" class="icon-btn" aria-label="Open navigation">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand-compact">
+        <span class="brand-mark">D</span>
+        <span>Dextro Spec</span>
+      </div>
+      <button type="button" id="theme-toggle-mobile" class="icon-btn" aria-label="Toggle color theme">
+        <span class="theme-icon" aria-hidden="true">◐</span>
+      </button>
+    </header>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#overview" class="brand">
+          <span class="brand-mark">D</span>
+          <div>
+            <div class="brand-name">Dextro</div>
+            <div class="brand-sub">Spec v1.0 · Deduplicated</div>
+          </div>
+        </a>
+        <button type="button" id="sidebar-close" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
+      </div>
+
+      <div class="search-launch">
+        <button type="button" id="quick-search-btn" class="search-trigger">
+          <span>Search use cases…</span>
+          <kbd>/</kbd>
+        </button>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button type="button" class="nav-item active" data-view="overview">
+          <span class="nav-dot"></span>Overview &amp; Audit
+        </button>
+        <button type="button" class="nav-item" data-view="use-cases">
+          <span class="nav-dot"></span>Use Cases <span class="nav-count" id="nav-uc-count">40</span>
+        </button>
+        <button type="button" class="nav-item" data-view="rules">
+          <span class="nav-dot"></span>Core Rules &amp; Compliance
+        </button>
+        <button type="button" class="nav-item" data-view="categories">
+          <span class="nav-dot"></span>Categories Matrix <span class="nav-count">14</span>
+        </button>
+        <button type="button" class="nav-item" data-view="pricing">
+          <span class="nav-dot"></span>Pricing &amp; Calculator
+        </button>
+        <button type="button" class="nav-item" data-view="architecture">
+          <span class="nav-dot"></span>Architecture &amp; Data
+        </button>
+        <button type="button" class="nav-item" data-view="questions">
+          <span class="nav-dot"></span>Open Questions
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="download-btn" href="./Dextro_Use_Case_Specification_v1_0_Deduplicated.md" download>
+          Download Deduplicated .md
+        </a>
+        <button type="button" id="theme-toggle" class="theme-btn">
+          <span id="theme-label">Dark Mode</span>
+          <span aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <main class="main-content" id="main-content">
+      <div id="view-root" class="view-root"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
