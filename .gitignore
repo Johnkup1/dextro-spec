@@ -1,0 +1,4 @@
+# Original source binaries (kept locally, excluded from GitHub Pages repo)
+*.pdf
+*.docx
+.DS_Store
