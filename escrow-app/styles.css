@@ -828,3 +828,50 @@ html, body {
 .app-bar {
   background: #0A2463;
 }
+
+/* Mobile-friendly Dextrosoft OÜ header & logo responsiveness */
+.app-bar {
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+}
+.app-bar-left {
+  min-width: 0;
+  flex: 1;
+  gap: 8px;
+}
+.brand-text {
+  min-width: 0;
+}
+.brand-title {
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-subtitle {
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-logo-wrap {
+  padding: 3px 6px;
+  max-width: 112px;
+}
+.brand-logo-img {
+  height: 20px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+}
+.app-bar-actions {
+  gap: 5px;
+  flex-shrink: 0;
+}
+@media (max-width: 400px) {
+  .brand-logo-wrap { max-width: 96px; padding: 3px 5px; }
+  .brand-logo-img { height: 18px; }
+  .brand-title { font-size: 13.5px; }
+  .brand-subtitle { font-size: 9.8px; }
+  .corridor-tab { font-size: 11.5px; padding: 8px 6px; }
+}

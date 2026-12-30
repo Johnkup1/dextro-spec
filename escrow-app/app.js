@@ -31,15 +31,15 @@
   const JOB_OFFERS = [
     { cat: 'A1–A4', role: 'Teachers & Instructors (All Subjects / ESL / Adult Ed)', tiers: 'V1 V2 V3', market: 'GH & EU' },
     { cat: 'A5', role: 'Psychology Graduates & Licensed Counsellors', tiers: 'V1 V2 V3 + Sup.', market: 'GH & EU' },
-    { cat: 'B1', role: 'Gardeners & Snow/Exterior Care Crew', tiers: 'V1 V2 V3', market: 'GH & EE' },
+    { cat: 'B1', role: 'Gardeners & Compound Landscapers', roleEU: 'Gardeners, Snow Clearing & Exterior Crew', tiers: 'V1 V2 V3', market: 'GH & EE' },
     { cat: 'B2', role: 'Hairdressers & Barbers', tiers: 'V1 V2 (V3 home)', market: 'GH & EU' },
     { cat: 'B3', role: 'Laundry & Home Cleaning Agents', tiers: 'V1 (V3 cleaners)', market: 'GH & EU' },
-    { cat: 'B4', role: 'Carpenters, Masons, Electricians, Plumbers, Welders, Painters, Chimney Sweeps & HVAC', tiers: 'V1 V2 V3', market: 'GH & EE' },
+    { cat: 'B4', role: 'Carpenters, Masons, Electricians, Plumbers, Welders, Painters & Fumigators', roleEU: 'Electricians, Plumbers, Carpenters, Masons, Chimney Sweeps & HVAC', tiers: 'V1 V2 V3', market: 'GH & EE' },
     { cat: 'B5', role: 'Fashion Designers & Dressmakers', tiers: 'V1 V2', market: 'GH & EU' },
     { cat: 'B6', role: 'Beauticians & Beauty Product Sellers', tiers: 'V1 V2', market: 'GH & EU' },
     { cat: 'B7', role: 'Licensed Paramedics & Clinicians', tiers: 'V1 V2 V3 + Licence', market: 'GH & EE' },
-    { cat: 'B8', role: 'House Mold Remediation & Damp Technicians', tiers: 'V1 V2 V3 (BPR/EPA)', market: 'GH & EE' },
-    { cat: 'B9', role: 'Solar, Generator, Borehole, Tank, CCTV & Sauna Techs', tiers: 'V1 V2 (V3 home)', market: 'GH & EE' },
+    { cat: 'B8', role: 'House Mold Remediation & Damp Technicians', tiers: 'V1 V2 V3 (EPA)', tiersEU: 'V1 V2 V3 (BPR/REACH)', market: 'GH & EE' },
+    { cat: 'B9', role: 'Solar, Generator, Borehole, Water-Tank & CCTV Techs', roleEU: 'Heat-Pump, Sauna, HRV & Smart-Home Techs', tiers: 'V1 V2 (V3 home)', market: 'GH & EE' },
     { cat: 'B10', role: 'Nannies, Babysitters & House Helps', tiers: 'V1 V2 V3 (no minors)', market: 'GH & EE' },
     { cat: 'B11', role: 'Licensed Unarmed House Security Guards', tiers: 'V1 V2 V3 + L.I.1571 / Turvaseadus', market: 'GH & EE' },
     { cat: 'B12', role: 'Caregivers (Elderly, Disability & Post-Hospital)', tiers: 'V1 V2 V3 + First Aid', market: 'GH & EE' },
@@ -293,6 +293,23 @@
   // ---------------------------------------------------------------------------
   // TAB 1: ALL 23 CATEGORIES (A1–E2)
   // ---------------------------------------------------------------------------
+  function catName(cat, mkt) {
+    return mkt === 'EU' ? (cat.nameEU || cat.name) : (cat.nameGH || cat.name);
+  }
+  function catDesc(cat, mkt) {
+    return mkt === 'EU' ? (cat.descEU || cat.desc || '') : (cat.descGH || cat.desc || '');
+  }
+  function modesForMarket(mkt) {
+    return D.modesOfTransport
+      .filter((m) => !m.markets || m.markets.includes(mkt))
+      .map((m) => ({
+        ...m,
+        label: mkt === 'EU' ? (m.labelEU || m.label) : m.label,
+        payload: mkt === 'EU' ? (m.payloadEU || m.payload) : m.payload,
+        tiers: mkt === 'EU' ? (m.tiersEU || m.tiers) : m.tiers
+      }));
+  }
+
   function renderHome() {
     const isEU = state.market === 'EU';
     const q = state.search.trim().toLowerCase();
@@ -304,7 +321,7 @@
     const matching = D.categories.filter((cat) => {
       if (state.groupFilter !== 'ALL' && cat.group !== state.groupFilter) return false;
       if (!q) return true;
-      return `${cat.code} ${cat.name} ${cat.desc} ${cat.groupName} ${cat.uc}`.toLowerCase().includes(q);
+      return `${cat.code} ${catName(cat, state.market)} ${catDesc(cat, state.market)} ${cat.groupName} ${cat.uc}`.toLowerCase().includes(q);
     });
 
     const grouped = GROUP_ORDER.map((g) => {
@@ -322,11 +339,11 @@
               <div class="cat-top">
                 <div style="display:flex;align-items:center;gap:7px;">
                   <span class="cat-code">${cat.code}</span>
-                  <h3 class="cat-title">${esc(cat.name)}</h3>
+                  <h3 class="cat-title">${esc(catName(cat, state.market))}</h3>
                 </div>
                 <span class="badge badge-teal">${cat.uc}</span>
               </div>
-              <p class="cat-desc">${esc(cat.desc)}</p>
+              <p class="cat-desc">${esc(catDesc(cat, state.market))}</p>
               <div class="cat-meta"><span>${esc(cat.archetype)}</span> · <span>Tiers: <strong>${esc(cat.tiers)}</strong></span></div>
               <div class="cat-foot">
                 <div class="cat-price">${band} <span style="font-weight:500;color:var(--text-muted);font-size:11px;">/ ${esc(cat.unit)}</span></div>
@@ -374,13 +391,13 @@
     openModal(`
       <div class="card-header">
         <div>
-          <h2 class="card-title">${cat.code} · ${esc(cat.name)}</h2>
+          <h2 class="card-title">${cat.code} · ${esc(catName(cat, mkt))}</h2>
           <p class="card-sub">${isEU ? 'Estonia OÜ · Stripe Connect (EUR)' : 'Ghana Ltd · Paystack / FLW (GHS)'}</p>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="modal-close">✕</button>
       </div>
       <form id="book-form" class="form-grid">
-        <div class="form-field full"><label>Request Details</label><input id="bk-title" required value="${esc(cat.name + (isEU ? ' — Tallinn' : ' — Accra'))}" /></div>
+        <div class="form-field full"><label>Request Details</label><input id="bk-title" required value="${esc(catName(cat, mkt) + (isEU ? ' — Tallinn' : ' — Accra'))}" /></div>
         <div class="form-field"><label>Seeker Name</label><input id="bk-buyer" required value="${isEU ? 'Katri Tamm' : 'Ama Boateng'}" /></div>
         <div class="form-field">
           <label>Payment Channel</label>
@@ -389,7 +406,7 @@
           </select>
         </div>
         ${isTransport ? `
-          <div class="form-field"><label>Mode of Transport</label><select id="bk-mot">${D.modesOfTransport.filter((m) => m.id !== 'virtual').map((m) => `<option value="${m.id}" ${m.id === (cat.code === 'D1' ? 'motorcycle' : 'car') ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>
+          <div class="form-field"><label>Mode of Transport</label><select id="bk-mot">${modesForMarket(mkt).filter((m) => m.id !== 'virtual').map((m) => `<option value="${m.id}" ${m.id === (cat.code === 'D1' ? 'motorcycle' : 'car') ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>
           <div class="form-field"><label>Distance (km)</label><input id="bk-km" type="number" min="1" step="0.5" value="8" /></div>
         ` : ''}
         ${isEudr ? `
@@ -551,7 +568,8 @@
   function renderAgent() {
     const a = state.agentProfile;
     const isEU = state.market === 'EU';
-    const mot = D.modesOfTransport.find((m) => m.id === a.modeOfTransport) || D.modesOfTransport[4];
+    const availModes = modesForMarket(state.market);
+    const mot = availModes.find((m) => m.id === a.modeOfTransport) || availModes.find((m) => m.id === 'car') || availModes[0];
     const incoming = state.orders.filter((o) => o.market === state.market && o.status === 'IN_ESCROW');
 
     return `
@@ -559,7 +577,7 @@
         <div class="card-header"><div><h2 class="card-title">Agent Hub (UC-001 / UC-002)</h2><p class="card-sub">All service providers, nannies, guards, caregivers, drivers &amp; EUDR verifiers are unified as <strong>Agents</strong>.</p></div><span class="badge badge-released">V1·V2·V3</span></div>
         <div class="form-grid">
           <div class="form-field full"><label>Agent Name</label><input id="ag-name" value="${esc(a.name)}" /></div>
-          <div class="form-field full"><label>Mode of Transport Declared at Registration</label><select id="ag-mot">${D.modesOfTransport.map((m) => `<option value="${m.id}" ${m.id === a.modeOfTransport ? 'selected' : ''}>${esc(m.label)} — ${esc(m.payload)}</option>`).join('')}</select></div>
+          <div class="form-field full"><label>Mode of Transport Declared at Registration</label><select id="ag-mot">${availModes.map((m) => `<option value="${m.id}" ${m.id === mot.id ? 'selected' : ''}>${esc(m.label)} — ${esc(m.payload)}</option>`).join('')}</select></div>
           <div class="form-field full"><div class="note-box"><strong>Replaces leg-based dispatch (R-09):</strong><br/>Radius: <strong>${mot.radiusKm ? mot.radiusKm + ' km' : 'Global / Virtual'}</strong> · Payload: <strong>${esc(mot.payload)}</strong><br/>Tiers: <strong>${esc(mot.tiers.join(', '))}</strong> · Permit: <strong>${esc(mot.permit)}</strong><br/>Band: <strong>${isEU ? `€${mot.eurPerKm[0]}–${mot.eurPerKm[1]}/km` : `GHS ${mot.ghsPerKm[0]}–${mot.ghsPerKm[1]}/km`}</strong></div></div>
           <div class="form-field"><label>${isEU ? 'Stripe Account (acct_...)' : 'Paystack Recipient (RCP_...)'}</label><input id="ag-payout" value="${esc(isEU ? a.euAccount : a.ghRecipient)}" /></div>
           <div class="form-field"><label>Rate (${isEU ? 'EUR/km' : 'GHS/km'})</label><input id="ag-rate" type="number" step="0.1" value="${esc(isEU ? a.ratePerKmEur : a.ratePerKmGhs)}" /></div>
@@ -592,7 +610,9 @@
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${JOB_OFFERS.map((j) => {
           const applied = state.appliedJobs.includes(j.cat);
-          return `<article class="cat-card"><div class="cat-top"><div style="display:flex;align-items:center;gap:7px;"><span class="cat-code">${j.cat}</span><h3 class="cat-title">${esc(j.role)}</h3></div></div><div class="cat-foot"><span class="cat-meta">${esc(j.market)} · Required: <strong>${esc(j.tiers)}</strong></span><button type="button" class="btn ${applied ? 'btn-secondary' : 'btn-primary'} btn-sm" data-apply="${j.cat}" ${applied ? 'disabled' : ''}>${applied ? 'Partner Applied ✓' : 'Apply as Partner'}</button></div></article>`;
+          const roleLabel = (state.market === 'EU' && j.roleEU) ? j.roleEU : j.role;
+          const tiersLabel = (state.market === 'EU' && j.tiersEU) ? j.tiersEU : j.tiers;
+          return `<article class="cat-card"><div class="cat-top"><div style="display:flex;align-items:center;gap:7px;"><span class="cat-code">${j.cat}</span><h3 class="cat-title">${esc(roleLabel)}</h3></div></div><div class="cat-foot"><span class="cat-meta">${state.market === 'EU' ? 'Estonia / EU' : 'Ghana'} · Required: <strong>${esc(tiersLabel)}</strong></span><button type="button" class="btn ${applied ? 'btn-secondary' : 'btn-primary'} btn-sm" data-apply="${j.cat}" ${applied ? 'disabled' : ''}>${applied ? 'Partner Applied ✓' : 'Apply as Partner'}</button></div></article>`;
         }).join('')}
       </div>
     `;
