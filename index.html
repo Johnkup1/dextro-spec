@@ -3,89 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dextro — Deduplicated Use Case Specification v1.0</title>
-  <meta name="description" content="Interactive, redundancy-free explorer for the Dextro Use Case Specification v1.0 (UC-001 to UC-040), Core Rules, Compliance Packs, Categories, and Escrow Pricing Calculator." />
+  <title>Dextro — Trusted Services, Education &amp; Repairs (Ghana)</title>
+  <meta name="description" content="Dextro: Escrow-protected marketplace for education, counselling, services, repairs, riders, and talent onboarding in Ghana." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <header class="mobile-header">
-      <button type="button" id="menu-toggle" class="icon-btn" aria-label="Open navigation">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-      <div class="brand-compact">
-        <span class="brand-mark">D</span>
-        <span>Dextro Spec</span>
-      </div>
-      <button type="button" id="theme-toggle-mobile" class="icon-btn" aria-label="Toggle color theme">
-        <span class="theme-icon" aria-hidden="true">◐</span>
-      </button>
-    </header>
-
-    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
-      <div class="sidebar-header">
-        <a href="#overview" class="brand">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="menu-btn" class="icon-btn mobile-only" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="#discover" class="brand">
           <span class="brand-mark">D</span>
           <div>
             <div class="brand-name">Dextro</div>
-            <div class="brand-sub">Spec v1.0 · Deduplicated</div>
+            <div class="brand-sub" id="greeting-sub">Akwaaba · Ghana (GHS)</div>
           </div>
         </a>
-        <button type="button" id="sidebar-close" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
       </div>
 
-      <div class="search-launch">
-        <button type="button" id="quick-search-btn" class="search-trigger">
-          <span>Search use cases…</span>
-          <kbd>/</kbd>
-        </button>
+      <div class="role-switcher" role="tablist" aria-label="Switch active role">
+        <button type="button" class="role-btn active" data-role="seeker">Seeker</button>
+        <button type="button" class="role-btn" data-role="provider">Provider</button>
+        <button type="button" class="role-btn" data-role="rider">Rider</button>
+        <button type="button" class="role-btn" data-role="admin">Admin &amp; Safety</button>
       </div>
 
-      <nav class="nav-list" id="nav-list">
-        <button type="button" class="nav-item active" data-view="overview">
-          <span class="nav-dot"></span>Overview &amp; Audit
+      <div class="topbar-right">
+        <button type="button" id="sos-btn" class="sos-btn" title="Emergency SOS & Safety Desk (UC-015)">
+          <span class="sos-pulse"></span> SOS
         </button>
-        <button type="button" class="nav-item" data-view="use-cases">
-          <span class="nav-dot"></span>Use Cases <span class="nav-count" id="nav-uc-count">40</span>
-        </button>
-        <button type="button" class="nav-item" data-view="rules">
-          <span class="nav-dot"></span>Core Rules &amp; Compliance
-        </button>
-        <button type="button" class="nav-item" data-view="categories">
-          <span class="nav-dot"></span>Categories Matrix <span class="nav-count">14</span>
-        </button>
-        <button type="button" class="nav-item" data-view="pricing">
-          <span class="nav-dot"></span>Pricing &amp; Calculator
-        </button>
-        <button type="button" class="nav-item" data-view="architecture">
-          <span class="nav-dot"></span>Architecture &amp; Data
-        </button>
-        <button type="button" class="nav-item" data-view="questions">
-          <span class="nav-dot"></span>Open Questions
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <a class="download-btn" href="./Dextro_Use_Case_Specification_v1_0_Deduplicated.md" download>
-          Download Deduplicated .md
-        </a>
-        <button type="button" id="theme-toggle" class="theme-btn">
-          <span id="theme-label">Dark Mode</span>
-          <span aria-hidden="true">◐</span>
-        </button>
+        <button type="button" id="theme-btn" class="icon-btn" aria-label="Toggle theme" title="Toggle light/dark mode">◐</button>
       </div>
-    </aside>
+    </header>
 
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-group">
+          <div class="sidebar-label" id="role-sidebar-label">Seeker Menu</div>
+          <nav id="sidebar-nav" class="nav-list"></nav>
+        </div>
 
-    <main class="main-content" id="main-content">
-      <div id="view-root" class="view-root"></div>
-    </main>
+        <div class="sidebar-group sidebar-prefs">
+          <div class="sidebar-label">Access &amp; Language</div>
+          <select id="lang-select" class="select-sm" aria-label="Choose language">
+            <option value="en">English (GH)</option>
+            <option value="tw">Twi — Akwaaba</option>
+            <option value="ga">Ga — Ojekoo</option>
+            <option value="ee">Ewe — Woezɔ</option>
+            <option value="ha">Hausa — Sannu</option>
+          </select>
+          <label class="toggle-row">
+            <input type="checkbox" id="low-data-toggle" />
+            <span>Low-data mode</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="large-text-toggle" />
+            <span>Large text (a11y)</span>
+          </label>
+        </div>
+
+        <div class="sidebar-footer">
+          <a href="./spec.html" class="spec-link">View Deduplicated Spec →</a>
+          <button type="button" id="reset-demo-btn" class="reset-btn">Reset Demo Data</button>
+        </div>
+      </aside>
+
+      <div class="backdrop" id="backdrop"></div>
+
+      <!-- Main App Workspace -->
+      <main class="main" id="main-root" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Booking / Action / SOS Modal -->
+  <div id="modal-root" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title" style="margin:0;font-size:18px;"></h2>
+        <button type="button" id="modal-close" class="icon-btn" aria-label="Close dialog">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./data.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
