@@ -28,14 +28,14 @@
       </div>
       <div class="app-bar-actions">
         <button type="button" id="install-btn" class="install-pill" hidden>Install</button>
-        <button type="button" id="support-btn" class="icon-btn" aria-label="Support" title="Contact Support">?</button>
-        <a href="./admin.html" class="install-pill" style="text-decoration:none;" title="Open Admin Console">Admin</a>
-        <button type="button" id="sos-btn" class="sos-pill" aria-label="Emergency SOS">SOS</button>
+        <button type="button" id="support-btn" class="icon-btn" aria-label="Support" title="Contact Support" hidden>?</button>
+        <button type="button" id="sos-btn" class="sos-pill" aria-label="Emergency SOS" hidden>SOS</button>
+        <button type="button" id="logout-btn" class="install-pill" hidden>Out</button>
         <button type="button" id="theme-btn" class="icon-btn" aria-label="Toggle theme">◐</button>
       </div>
     </header>
 
-    <div class="corridor-strip" role="tablist" aria-label="Select your location">
+    <div class="corridor-strip" id="corridor-strip" role="tablist" aria-label="Select your location" hidden>
       <button type="button" class="corridor-tab active" data-market="GH" role="tab" aria-selected="true">
         <span aria-hidden="true">🇬🇭</span>
         <span>Ghana (GHS)</span>
@@ -54,7 +54,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <nav class="bottom-nav" style="grid-template-columns:repeat(4,1fr);" aria-label="User navigation">
+    <nav class="bottom-nav" id="user-nav" aria-label="User navigation" hidden>
       <button type="button" class="nav-btn active" data-tab="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
         <span>Categories</span>
@@ -63,11 +63,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         <span>Orders</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="agent">
+      <button type="button" class="nav-btn" data-tab="agent" data-role-only="agent">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         <span>Agent</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="apply">
+      <button type="button" class="nav-btn" data-tab="apply" data-role-only="agent">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
         <span>Apply</span>
       </button>
@@ -75,6 +75,7 @@
   </div>
 
   <script src="./data-v2.js"></script>
+  <script src="./auth.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

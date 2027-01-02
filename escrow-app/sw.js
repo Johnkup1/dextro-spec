@@ -1,10 +1,11 @@
-const CACHE_NAME = 'dextrosoft-v3-app-v8';
+const CACHE_NAME = 'dextrosoft-v3-rbac-v9';
 const ASSETS = [
   './',
   './index.html',
   './admin.html',
   './styles.css',
   './data-v2.js',
+  './auth.js',
   './app.js',
   './admin.js',
   './manifest.json',

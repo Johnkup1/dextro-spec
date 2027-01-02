@@ -109,6 +109,7 @@
   }
 
   let state = loadState();
+  let session = window.DEXTRO_AUTH.getSession();
   let deferredInstallPrompt = null;
 
   function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
@@ -265,7 +266,7 @@
       state.ledger.unshift({ ts: nowClock(), orderId: id, market: mkt, event: `INIT ${cat.code} (${method})`, state: 'PENDING', net: fmt(gross * 0.85, mkt), idem: ord.idempotencyKey });
       state.tab = 'orders';
       saveState(); closeModal(); render();
-      showToast(`Booking ${id} submitted! Visible in Admin Console → Payments.`);
+      showToast(`Booking ${id} submitted!`);
     });
   }
 
@@ -341,14 +342,63 @@
   // ---------------------------------------------------------------------------
   // RENDER & EVENTS
   // ---------------------------------------------------------------------------
+  function syncChromeForAuth() {
+    const loggedIn = Boolean(session && session.role !== 'admin');
+    const strip = document.getElementById('corridor-strip');
+    const nav = document.getElementById('user-nav');
+    const sup = document.getElementById('support-btn');
+    const sos = document.getElementById('sos-btn');
+    const out = document.getElementById('logout-btn');
+    if (strip) strip.hidden = !loggedIn;
+    if (nav) {
+      nav.hidden = !loggedIn;
+      const isAgent = session?.role === 'agent';
+      nav.querySelectorAll('[data-role-only="agent"]').forEach((el) => { el.hidden = !isAgent; });
+      nav.style.gridTemplateColumns = isAgent ? 'repeat(4,1fr)' : 'repeat(2,1fr)';
+    }
+    if (sup) sup.hidden = !loggedIn;
+    if (sos) sos.hidden = !loggedIn;
+    if (out) out.hidden = !loggedIn;
+  }
+
   function render() {
     document.documentElement.dataset.theme = state.theme;
+    session = window.DEXTRO_AUTH.getSession();
+
+    // Admin logging into index.html routes automatically to Admin Console
+    if (session && session.role === 'admin') {
+      window.location.href = './admin.html';
+      return;
+    }
+
+    syncChromeForAuth();
+    const main = document.getElementById('main-content');
+
+    if (!session) {
+      const sub = document.getElementById('market-subtitle');
+      if (sub) sub.textContent = 'Sign in required · Ghana & Estonia/EU';
+      window.DEXTRO_AUTH.renderLoginScreen(main, {
+        adminOnly: false,
+        onSuccess: (s) => {
+          session = s;
+          state.tab = 'home';
+          render();
+          showToast(`Welcome, ${s.name} (${s.role})!`);
+        }
+      });
+      return;
+    }
+
+    // Enforce RBAC: Seekers cannot open Agent or Apply tabs
+    if (session.role === 'seeker' && (state.tab === 'agent' || state.tab === 'apply')) {
+      state.tab = 'home';
+    }
+
     document.querySelectorAll('.corridor-tab').forEach((b) => { const a = b.dataset.market === state.market; b.classList.toggle('active', a); b.setAttribute('aria-selected', String(a)); });
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
     const sub = document.getElementById('market-subtitle');
-    if (sub) sub.textContent = state.market === 'EU' ? 'Estonia / EU · EUR · 25 Categories' : 'Ghana · GHS · 25 Categories';
+    if (sub) sub.textContent = `${session.role.toUpperCase()} · ${state.market === 'EU' ? 'EU (EUR)' : 'GH (GHS)'}`;
 
-    const main = document.getElementById('main-content');
     if (state.tab === 'home') main.innerHTML = renderHome();
     else if (state.tab === 'orders') main.innerHTML = renderOrders();
     else if (state.tab === 'agent') main.innerHTML = renderAgent();
@@ -383,15 +433,22 @@
     document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
       const cat = b.dataset.apply;
       if (!state.appliedPartners.some((x) => x.cat === cat)) {
-        state.appliedPartners.unshift({ cat, market: state.market, name: state.agentProfile.name, ts: nowClock(), status: 'PENDING_REVIEW' });
+        state.appliedPartners.unshift({ cat, market: state.market, name: session?.name || state.agentProfile.name, ts: nowClock(), status: 'PENDING_REVIEW' });
         saveState(); render();
-        showToast(`Partner application sent for ${cat}! View in Admin → Support.`);
+        showToast(`Partner application submitted for ${cat}!`);
       }
     }));
   }
 
   document.querySelectorAll('.corridor-tab').forEach((b) => b.addEventListener('click', () => { state.market = b.dataset.market; saveState(); render(); }));
   document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; saveState(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); }));
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    window.DEXTRO_AUTH.logout();
+    session = null;
+    state.tab = 'home';
+    render();
+    showToast('Signed out.');
+  });
   document.getElementById('theme-btn')?.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); });
   document.getElementById('modal-backdrop')?.addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
 
@@ -409,7 +466,7 @@
     document.getElementById('sup-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       state.supportTickets.unshift({ id: randId('TKT'), market: state.market, ts: nowClock(), from: document.getElementById('sup-from').value.trim(), subject: document.getElementById('sup-sub').value.trim(), message: document.getElementById('sup-msg').value.trim() });
-      saveState(); closeModal(); showToast('Support ticket sent! Visible in Admin Console.');
+      saveState(); closeModal(); showToast('Support ticket sent!');
     });
   });
 

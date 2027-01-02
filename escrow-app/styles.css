@@ -875,3 +875,72 @@ html, body {
   .brand-subtitle { font-size: 9.8px; }
   .corridor-tab { font-size: 11.5px; padding: 8px 6px; }
 }
+
+/* RBAC Login Screen & Admin Notification Badges */
+.auth-wrap {
+  padding: 18px 4px;
+  display: flex;
+  justify-content: center;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+}
+.auth-logo {
+  height: 46px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+.auth-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+}
+.demo-creds {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--border);
+  background: var(--surface-alt);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cred-btn {
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.cred-btn:hover { border-color: var(--accent); }
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  margin-left: 3px;
+}
+.role-chip {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+}

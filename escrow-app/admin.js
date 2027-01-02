@@ -207,7 +207,12 @@
       </section>
       <section class="card">
         <div class="card-header"><div><h2 class="card-title">Partner Applications (${apps.length})</h2><p class="card-sub">Verified Agents applying to partner with Dextrosoft OÜ.</p></div></div>
-        ${apps.length === 0 ? '<p class="card-sub">No partner applications yet.</p>' : apps.map((a) => `<div class="order-card" style="margin-bottom:6px;"><div class="order-top"><span class="order-title">${esc(a.cat)} · ${esc(a.name)}</span><span class="badge badge-escrow">${esc(a.status)}</span></div><div class="order-meta">${esc(a.market)} · ${esc(a.ts)}</div></div>`).join('')}
+        ${apps.length === 0 ? '<p class="card-sub">No partner applications yet.</p>' : apps.map((a, idx) => `
+          <div class="order-card" style="margin-bottom:6px;">
+            <div class="order-top"><span class="order-title">${esc(a.cat)} · ${esc(a.name)}</span><span class="badge ${a.status === 'APPROVED' ? 'badge-released' : a.status === 'REJECTED' ? 'badge-refunded' : 'badge-pending'}">${esc(a.status)}</span></div>
+            <div class="order-meta">${esc(a.market)} · ${esc(a.ts)}</div>
+            ${a.status === 'PENDING_REVIEW' ? `<div class="btn-row"><button type="button" class="btn btn-ok btn-sm" data-app-act="APPROVED" data-idx="${idx}">Approve</button><button type="button" class="btn btn-danger btn-sm" data-app-act="REJECTED" data-idx="${idx}">Reject</button></div>` : ''}
+          </div>`).join('')}
       </section>
     `;
   }
@@ -256,16 +261,56 @@ Licensee: ${a.ghName} — ${a.coDirName}`;
     `;
   }
 
+  function updateInboxBadge() {
+    const badge = document.getElementById('admin-inbox-badge');
+    if (!badge) return;
+    const pendingApps = (state.appliedPartners || []).filter((a) => a.status === 'PENDING_REVIEW').length;
+    const count = pendingApps + (state.supportTickets || []).length + (state.sosAlerts || []).length;
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
+
   function render() {
+    state = loadState();
     document.documentElement.dataset.theme = state.theme || 'light';
+    const session = window.DEXTRO_AUTH.getSession();
+    const isAdmin = Boolean(session && session.role === 'admin');
+    const strip = document.getElementById('admin-corridor-strip');
+    const nav = document.getElementById('admin-nav');
+    const out = document.getElementById('admin-logout-btn');
+    if (strip) strip.hidden = !isAdmin;
+    if (nav) nav.hidden = !isAdmin;
+    if (out) out.hidden = !isAdmin;
+
+    const el = document.getElementById('admin-content');
+    if (!isAdmin) {
+      window.DEXTRO_AUTH.renderLoginScreen(el, {
+        adminOnly: true,
+        deniedMsg: session ? `Signed in as ${session.role.toUpperCase()} (${session.email}). Admin privileges are required.` : '',
+        onSuccess: () => render()
+      });
+      return;
+    }
+
+    updateInboxBadge();
     document.querySelectorAll('.corridor-tab').forEach((b) => { const a = b.dataset.market === (state.market || 'GH'); b.classList.toggle('active', a); b.setAttribute('aria-selected', String(a)); });
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
 
-    const el = document.getElementById('admin-content');
     if (tab === 'payments') el.innerHTML = renderPayments();
     else if (tab === 'tax') el.innerHTML = renderTax();
     else if (tab === 'support') el.innerHTML = renderSupport();
     else if (tab === 'compliance') el.innerHTML = renderCompliance();
+
+    document.querySelectorAll('[data-app-act]').forEach((btn) => btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx);
+      const next = btn.dataset.appAct;
+      if (state.appliedPartners && state.appliedPartners[idx]) {
+        state.appliedPartners[idx].status = next;
+        saveState();
+        render();
+        showToast(`Application ${next.toLowerCase()}!`);
+      }
+    }));
 
     document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
       const ord = (state.orders || []).find((o) => o.id === b.dataset.id);
@@ -311,6 +356,11 @@ Licensee: ${a.ghName} — ${a.coDirName}`;
 
   document.querySelectorAll('.corridor-tab').forEach((b) => b.addEventListener('click', () => { state.market = b.dataset.market; saveState(); render(); }));
   document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); window.scrollTo({ top: 0, behavior: 'instant' }); }));
+  document.getElementById('admin-logout-btn')?.addEventListener('click', () => {
+    window.DEXTRO_AUTH.logout();
+    render();
+    showToast('Admin signed out.');
+  });
   document.getElementById('theme-btn')?.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); });
 
   render();
