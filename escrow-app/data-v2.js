@@ -30,9 +30,15 @@ window.DEXTRO_DATA = {
     { code: 'A4', group: 'A', groupName: 'Education & Counselling', uc: 'UC-026', name: 'Smart Adult Education', archetype: 'Programme / Session', tiers: 'V1 V2', unit: 'hr', ghs: [30, 300], eur: [18, 65], sampleGhs: 140, sampleEur: 42,
       descGH: 'Digital skills, vocational training, business English & career upskilling.',
       descEU: 'Digital skills, Estonian/English training & EU adult education courses.' },
-    { code: 'A5', group: 'A', groupName: 'Education & Counselling', uc: 'UC-027', name: 'Smart Counselling', archetype: 'Session (50m)', tiers: 'V1 V2 V3 + Sup.', unit: 'session', ghs: [100, 500], eur: [45, 120], sampleGhs: 220, sampleEur: 75,
+    { code: 'A5', group: 'A', groupName: 'Education, Research & Counselling', uc: 'UC-027', name: 'Smart Counselling', archetype: 'Session (50m)', tiers: 'V1 V2 V3 + Sup.', unit: 'session', ghs: [100, 500], eur: [45, 120], sampleGhs: 220, sampleEur: 75,
       descGH: 'Confidential virtual/in-person counselling with risk screening & Ghana 112/193 crisis routing.',
       descEU: 'Confidential virtual/in-person counselling with risk screening & EU 112 crisis routing.' },
+    { code: 'A6', group: 'A', groupName: 'Education, Research & Counselling', uc: 'UC-050', name: 'Research & Thesis Assistance', archetype: 'Session / Milestone', tiers: 'V1 V2 + Integrity', unit: 'hr / milestone', ghs: [120, 900], eur: [35, 180], sampleGhs: 450, sampleEur: 95,
+      descGH: 'Literature review coaching, methodology, APA/Harvard referencing, editing & viva prep. No ghostwriting (Act 690 & GTEC ethics).',
+      descEU: 'Thesis mentoring, methodology, editing, formatting & defense prep. No ghostwriting (Autoriõiguse seadus, Kõrgharidusseadus & EU AI Act).' },
+    { code: 'A7', group: 'A', groupName: 'Education, Research & Counselling', uc: 'UC-051', name: 'Data Analytics & Visualization', archetype: 'Quoted Job / Session', tiers: 'V1 V2 + Data Priv.', unit: 'project', ghs: [250, 3500], eur: [60, 450], sampleGhs: 850, sampleEur: 180,
+      descGH: 'SPSS, R, Python, Stata, Excel & Power BI cleaning, modeling & charts. Anonymised datasets under Act 843 & Act 1038.',
+      descEU: 'R, Python, SPSS, Tableau & Power BI dashboards, statistics & visualization. GDPR Art. 89, IKS, DSM Copyright & EU AI Act.' },
 
     // GROUP B — Services, Home & Personal Care
     { code: 'B1', group: 'B', groupName: 'Services, Home & Personal Care', uc: 'UC-028',
@@ -134,6 +140,7 @@ window.DEXTRO_DATA = {
     { id: 'COMP-COSM', title: 'Cosmetics, Sanitation & Product Safety', gh: 'FDA cosmetic regulations (Act 851), local assembly sanitation by-laws, GSA standards.', eu: 'EU Cosmetics Regulation (EC) 1223/2009, EU General Product Safety Regulation (GPSR 2023/988).' },
     { id: 'COMP-EDU', title: 'Education & Examination Standards', gh: 'GES & NaCCA curriculum frameworks, WAEC examination regulations.', eu: 'Estonian Basic/Upper Secondary & Adult Education Acts, CEFR language framework.' },
     { id: 'COMP-DOMESTIC', title: 'Domestic Work, Nannies, Childcare & House Help', gh: "Children's Act 1998 (Act 560 — zero child labour), Labour Act 2003 (Act 651 — contract/hours), Domestic Violence Act 2007 (Act 732), Public Health Act (Act 851 food hygiene).", eu: 'Estonian Child Protection Act (Lastekaitseseadus), Social Welfare Act (Sotsiaalhoolekande seadus — childcare), Employment Contracts Act, EU Working Time Directive 2003/88/EC.' },
-    { id: 'COMP-SECURITY', title: 'Private Residential Security & Guarding', gh: 'Private Security Organisations Regulations 1992 (L.I. 1571 — Interior/Police vetting), Police Service Act 1970 (Act 350), Criminal Offences Act (Act 29 — unarmed scope).', eu: 'Estonian Security Act (Turvaseadus — licensed firm & guard qualification), Weapons Act (unarmed scope), GDPR & IKS (CCTV signage & visitor log retention).' }
+    { id: 'COMP-SECURITY', title: 'Private Residential Security & Guarding', gh: 'Private Security Organisations Regulations 1992 (L.I. 1571 — Interior/Police vetting), Police Service Act 1970 (Act 350), Criminal Offences Act (Act 29 — unarmed scope).', eu: 'Estonian Security Act (Turvaseadus — licensed firm & guard qualification), Weapons Act (unarmed scope), GDPR & IKS (CCTV signage & visitor log retention).' },
+    { id: 'COMP-RESEARCH', title: 'Academic Integrity, Research Ethics, IP & Data Analytics', gh: 'Copyright Act 2005 (Act 690 — IP & anti-plagiarism), Data Protection Act 2012 (Act 843 — survey/dataset consent), Cybersecurity Act 2020 (Act 1038), GTEC/IRB ethics (no ghostwriting).', eu: 'GDPR Arts. 5, 6, 9(2)(j) & 89 + Estonian IKS, Autoriõiguse seadus & DSM Copyright Directive (2019/790), Kõrgharidusseadus, R&D Organisation Act, EU AI Act (2024/1689), Data Governance Act (2022/868).' }
   ]
 };

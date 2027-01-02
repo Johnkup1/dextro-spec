@@ -1,10 +1,12 @@
-const CACHE_NAME = 'dextrosoft-v2-app-v7';
+const CACHE_NAME = 'dextrosoft-v3-app-v8';
 const ASSETS = [
   './',
   './index.html',
+  './admin.html',
   './styles.css',
   './data-v2.js',
   './app.js',
+  './admin.js',
   './manifest.json',
   './icons/logo.png',
   './icons/icon-192.png',

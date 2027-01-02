@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Dextrosoft OÜ — All 23 service categories (A1–E2), verified Partner Agents, Mode-of-Transport dispatch, Nanny/Security/Caregivers, EUDR verification, and dual-entity escrow." />
-  <title>Dextrosoft OÜ — 23 Categories · Dual-Entity Escrow</title>
+  <meta name="description" content="Dextrosoft OÜ — All 25 service categories (A1–E2), verified Partner Agents, Research/Thesis/Data Analytics, Nanny/Security/Caregivers, Mobility & EUDR." />
+  <title>Dextrosoft OÜ — Services &amp; Partner App</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -23,24 +23,26 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Dextrosoft OÜ</div>
-          <div class="brand-subtitle" id="market-subtitle">Ghana Ltd · GHS · Paystack/FLW</div>
+          <div class="brand-subtitle" id="market-subtitle">Ghana · GHS · 25 Categories</div>
         </div>
       </div>
       <div class="app-bar-actions">
         <button type="button" id="install-btn" class="install-pill" hidden>Install</button>
+        <button type="button" id="support-btn" class="icon-btn" aria-label="Support" title="Contact Support">?</button>
+        <a href="./admin.html" class="install-pill" style="text-decoration:none;" title="Open Admin Console">Admin</a>
         <button type="button" id="sos-btn" class="sos-pill" aria-label="Emergency SOS">SOS</button>
         <button type="button" id="theme-btn" class="icon-btn" aria-label="Toggle theme">◐</button>
       </div>
     </header>
 
-    <div class="corridor-strip" role="tablist" aria-label="Select payment corridor">
+    <div class="corridor-strip" role="tablist" aria-label="Select your location">
       <button type="button" class="corridor-tab active" data-market="GH" role="tab" aria-selected="true">
         <span aria-hidden="true">🇬🇭</span>
-        <span>Ghana Ltd (GHS · Paystack)</span>
+        <span>Ghana (GHS)</span>
       </button>
       <button type="button" class="corridor-tab" data-market="EU" role="tab" aria-selected="false">
         <span aria-hidden="true">🇪🇺</span>
-        <span>Estonia OÜ (EUR · Stripe)</span>
+        <span>Estonia / EU (EUR)</span>
       </button>
     </div>
 
@@ -52,7 +54,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <nav class="bottom-nav" aria-label="Primary navigation">
+    <nav class="bottom-nav" style="grid-template-columns:repeat(4,1fr);" aria-label="User navigation">
       <button type="button" class="nav-btn active" data-tab="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
         <span>Categories</span>
@@ -68,10 +70,6 @@
       <button type="button" class="nav-btn" data-tab="apply">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
         <span>Apply</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="ops">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        <span>Ops &amp; Law</span>
       </button>
     </nav>
   </div>
