@@ -20,6 +20,10 @@ create table if not exists public.partner_applications (
   applicant_name text not null,
   category_code text not null,
   market text not null check (market in ('GH', 'EU')),
+  guarantor_name text not null,
+  guarantor_phone text not null,
+  guarantor_relation text,
+  documents jsonb not null default '[]'::jsonb,
   status text not null default 'PENDING_REVIEW' check (status in ('PENDING_REVIEW', 'APPROVED', 'REJECTED')),
   created_at timestamptz not null default now()
 );

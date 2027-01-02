@@ -317,6 +317,143 @@
   }
 
   // ---------------------------------------------------------------------------
+  // REQUIRED PARTNER VERIFICATION DOCUMENTS (V1, V2, V3 — GH vs EU)
+  // ---------------------------------------------------------------------------
+  function requiredDocsFor(cat, mkt) {
+    const isEU = mkt === 'EU';
+    const docs = [
+      { key: 'v1_id', tier: 'V1', label: isEU ? 'Estonian e-ID / Smart-ID / Passport + Permit' : 'Ghana Card (Front & Back) + Selfie' },
+      { key: 'v1_loc', tier: 'V1', label: isEU ? 'Proof of Estonian/EU Address (Utility/Lease)' : 'Location Proof (GhanaPostGPS / Utility Bill)' }
+    ];
+    if (cat.startsWith('D1') || cat.startsWith('D2')) {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: isEU ? 'EU Licence & Ühistranspordiseadus Cards' : 'DVLA Commercial Licence & Roadworthiness' });
+    } else if (cat === 'B11') {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: isEU ? 'Estonia Turvaseadus Guard Qualification' : 'Ghana L.I. 1571 Security Licence / Vetting' });
+    } else if (cat === 'B7') {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: isEU ? 'Terviseamet Clinical Licence' : 'MDC / NMC / HeFRA Licence' });
+    } else if (cat === 'B12') {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: 'Caregiver Certificate + First Aid / CPR' });
+    } else if (cat === 'B8') {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: isEU ? 'EU BPR / REACH Biocide Handling Cert' : 'Ghana EPA Biocide & Remediation Cert' });
+    } else if (cat === 'A6' || cat === 'A7') {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: 'Degree / Transcript / Data Portfolio' });
+    } else if (cat === 'E1') {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: 'Agronomy / Forestry / GIS Auditor Accreditation' });
+    } else if (cat !== 'B3') {
+      docs.push({ key: 'v2_lic', tier: 'V2', label: isEU ? 'Category Credential / Trade Certificate' : 'Category Credential / Trade Licence' });
+    }
+    const needsV3 = ['A1–A4', 'A5', 'B1', 'B2', 'B3', 'B4', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'D2', 'E1', 'E2'].includes(cat);
+    if (needsV3) {
+      docs.push({ key: 'v3_clr', tier: 'V3', label: isEU ? 'Criminal Record Extract (Karistusregister)' : 'Police Clearance Certificate' });
+    }
+    return docs;
+  }
+
+  function openPartnerApplyModal(cat) {
+    const isEU = state.market === 'EU';
+    const roleObj = PARTNER_ROLES.find((r) => r.cat === cat);
+    const roleTitle = roleObj ? ((isEU && roleObj.roleEU) ? roleObj.roleEU : roleObj.role) : cat;
+    const reqDocs = requiredDocsFor(cat, state.market);
+    const attached = {};
+
+    openModal(`
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Partner Verification · ${esc(cat)}</h2>
+          <p class="card-sub">${esc(roleTitle)}</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="modal-close">✕</button>
+      </div>
+      <form id="partner-apply-form" class="form-grid">
+        <div class="form-field full">
+          <label>Applicant Full Name</label>
+          <input id="pa-name" required value="${esc(session?.name || state.agentProfile.name)}" />
+        </div>
+        <div class="form-field">
+          <label>Guarantor Full Name (V1 · Mandatory)</label>
+          <input id="pa-gname" required placeholder="Full legal name" />
+        </div>
+        <div class="form-field">
+          <label>Guarantor Phone (V1 · Mandatory)</label>
+          <input id="pa-gphone" required placeholder="${isEU ? '+372 ...' : '+233 ...'}" />
+        </div>
+        <div class="form-field full">
+          <label>Guarantor Relationship</label>
+          <input id="pa-grel" placeholder="e.g., Employer, Parent, Community Leader" />
+        </div>
+        <div class="form-field full">
+          <div class="note-box" style="margin-bottom:4px;"><strong>Required Documents (${reqDocs.length}):</strong> Attach clear PDF, JPG, or PNG copies.</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${reqDocs.map((d) => `
+              <div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface-alt);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                  <span style="font-size:11.5px;font-weight:700;">${esc(d.label)}</span>
+                  <span class="badge badge-teal">${d.tier}</span>
+                </div>
+                <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" data-doc-key="${d.key}" data-doc-label="${esc(d.label)}" data-doc-tier="${d.tier}" required style="font-size:11.5px;padding:4px 0;background:transparent;border:none;" />
+                <div id="status-${d.key}" style="font-size:10.5px;color:var(--text-muted);">No file selected</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="form-field full">
+          <label style="display:flex;align-items:flex-start;gap:7px;font-size:11px;font-weight:500;">
+            <input type="checkbox" id="pa-attest" required style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" />
+            <span>I confirm all uploaded documents are genuine and consent to verification under ${isEU ? 'EU GDPR / Estonian IKS' : 'Ghana Data Protection Act (Act 843)'}.</span>
+          </label>
+        </div>
+        <div class="form-field full">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Submit Application &amp; Documents</button>
+        </div>
+      </form>
+    `);
+
+    document.getElementById('modal-close')?.addEventListener('click', closeModal);
+
+    document.querySelectorAll('[data-doc-key]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const file = inp.files?.[0];
+        const statusEl = document.getElementById(`status-${inp.dataset.docKey}`);
+        if (!file) { delete attached[inp.dataset.docKey]; if (statusEl) statusEl.textContent = 'No file selected'; return; }
+        const kb = Math.max(1, Math.round(file.size / 1024));
+        const entry = { key: inp.dataset.docKey, tier: inp.dataset.docTier, label: inp.dataset.docLabel, name: file.name, sizeKb: kb, type: file.type, dataUrl: '' };
+        // Store preview data URL only for small images (≤180 KB) to keep localStorage fast
+        if (file.type.startsWith('image/') && file.size <= 180 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => { entry.dataUrl = String(reader.result || ''); };
+          reader.readAsDataURL(file);
+        }
+        attached[inp.dataset.docKey] = entry;
+        if (statusEl) statusEl.innerHTML = `<span style="color:var(--ok);font-weight:700;">✓ ${esc(file.name)} (${kb} KB)</span>`;
+      });
+    });
+
+    document.getElementById('partner-apply-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const missing = reqDocs.filter((d) => !attached[d.key]);
+      if (missing.length) {
+        showToast(`Please attach all ${reqDocs.length} required documents.`);
+        return;
+      }
+      state.appliedPartners.unshift({
+        cat,
+        market: state.market,
+        name: document.getElementById('pa-name').value.trim(),
+        guarantorName: document.getElementById('pa-gname').value.trim(),
+        guarantorPhone: document.getElementById('pa-gphone').value.trim(),
+        guarantorRelation: document.getElementById('pa-grel').value.trim(),
+        documents: Object.values(attached),
+        ts: nowClock(),
+        status: 'PENDING_REVIEW'
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast(`Application + ${reqDocs.length} verified documents sent for ${cat}!`);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // TAB 4: APPLY TO JOIN AS A PARTNER
   // ---------------------------------------------------------------------------
   function renderApply() {
@@ -324,16 +461,23 @@
     return `
       <section class="card">
         <div class="card-header">
-          <div><h2 class="card-title">Apply to Join as a Partner</h2><p class="card-sub">Once you pass <strong>V1–V3 verification steps</strong>, apply below to partner with <strong>Dextrosoft OÜ</strong> across any category.</p></div>
+          <div><h2 class="card-title">Apply to Join as a Partner</h2><p class="card-sub">Submit required <strong>V1–V3 verification documents</strong> &amp; Guarantor details to partner with <strong>Dextrosoft OÜ</strong>.</p></div>
           <span class="badge badge-teal">${state.appliedPartners.length} Sent</span>
         </div>
       </section>
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${PARTNER_ROLES.map((j) => {
-          const applied = state.appliedPartners.some((x) => x.cat === j.cat);
+          const appObj = state.appliedPartners.find((x) => x.cat === j.cat);
           const roleLabel = (isEU && j.roleEU) ? j.roleEU : j.role;
           const tiersLabel = (isEU && j.tiersEU) ? j.tiersEU : j.tiers;
-          return `<article class="cat-card"><div class="cat-top"><div style="display:flex;align-items:center;gap:7px;"><span class="cat-code">${j.cat}</span><h3 class="cat-title">${esc(roleLabel)}</h3></div></div><div class="cat-foot"><span class="cat-meta">${isEU ? 'Estonia / EU' : 'Ghana'} · <strong>${esc(tiersLabel)}</strong></span><button type="button" class="btn ${applied ? 'btn-secondary' : 'btn-primary'} btn-sm" data-apply="${j.cat}" ${applied ? 'disabled' : ''}>${applied ? 'Partner Applied ✓' : 'Apply as Partner'}</button></div></article>`;
+          const docCount = requiredDocsFor(j.cat, state.market).length;
+          return `<article class="cat-card">
+            <div class="cat-top"><div style="display:flex;align-items:center;gap:7px;"><span class="cat-code">${j.cat}</span><h3 class="cat-title">${esc(roleLabel)}</h3></div></div>
+            <div class="cat-foot">
+              <span class="cat-meta">${isEU ? 'Estonia / EU' : 'Ghana'} · <strong>${esc(tiersLabel)}</strong> · ${docCount} docs</span>
+              <button type="button" class="btn ${appObj ? 'btn-secondary' : 'btn-primary'} btn-sm" data-apply="${j.cat}" ${appObj ? 'disabled' : ''}>${appObj ? `${appObj.status === 'APPROVED' ? 'Approved ✓' : appObj.status === 'REJECTED' ? 'Rejected' : 'Docs Sent ✓'}` : 'Upload & Apply'}</button>
+            </div>
+          </article>`;
         }).join('')}
       </div>
     `;
@@ -430,14 +574,7 @@
     document.getElementById('ag-name')?.addEventListener('input', (e) => { state.agentProfile.name = e.target.value; saveState(); });
     document.getElementById('ag-mot')?.addEventListener('change', (e) => { state.agentProfile.modeOfTransport = e.target.value; saveState(); render(); showToast('Mode of Transport saved.'); });
 
-    document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
-      const cat = b.dataset.apply;
-      if (!state.appliedPartners.some((x) => x.cat === cat)) {
-        state.appliedPartners.unshift({ cat, market: state.market, name: session?.name || state.agentProfile.name, ts: nowClock(), status: 'PENDING_REVIEW' });
-        saveState(); render();
-        showToast(`Partner application submitted for ${cat}!`);
-      }
-    }));
+    document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => openPartnerApplyModal(b.dataset.apply)));
   }
 
   document.querySelectorAll('.corridor-tab').forEach((b) => b.addEventListener('click', () => { state.market = b.dataset.market; saveState(); render(); }));

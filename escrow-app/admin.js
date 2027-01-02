@@ -206,11 +206,24 @@
         ${tickets.length === 0 ? '<p class="card-sub">No support tickets yet.</p>' : tickets.map((t) => `<div class="order-card" style="margin-bottom:6px;"><div class="order-top"><span class="order-title">${esc(t.subject)}</span><span class="badge badge-pending">${esc(t.market)} · ${esc(t.ts)}</span></div><div class="order-meta"><strong>${esc(t.from)}:</strong> ${esc(t.message)}</div></div>`).join('')}
       </section>
       <section class="card">
-        <div class="card-header"><div><h2 class="card-title">Partner Applications (${apps.length})</h2><p class="card-sub">Verified Agents applying to partner with Dextrosoft OÜ.</p></div></div>
+        <div class="card-header"><div><h2 class="card-title">Partner Applications (${apps.length})</h2><p class="card-sub">Review uploaded V1–V3 documents &amp; Guarantor before approving.</p></div></div>
         ${apps.length === 0 ? '<p class="card-sub">No partner applications yet.</p>' : apps.map((a, idx) => `
-          <div class="order-card" style="margin-bottom:6px;">
+          <div class="order-card" style="margin-bottom:8px;">
             <div class="order-top"><span class="order-title">${esc(a.cat)} · ${esc(a.name)}</span><span class="badge ${a.status === 'APPROVED' ? 'badge-released' : a.status === 'REJECTED' ? 'badge-refunded' : 'badge-pending'}">${esc(a.status)}</span></div>
-            <div class="order-meta">${esc(a.market)} · ${esc(a.ts)}</div>
+            <div class="order-meta">
+              ${esc(a.market)} · ${esc(a.ts)}<br/>
+              ${a.guarantorName ? `<strong>Guarantor:</strong> ${esc(a.guarantorName)} (${esc(a.guarantorPhone || '')}${a.guarantorRelation ? ' · ' + esc(a.guarantorRelation) : ''})<br/>` : ''}
+            </div>
+            ${Array.isArray(a.documents) && a.documents.length ? `
+              <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;">
+                ${a.documents.map((d) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:11px;">
+                    <span><strong style="color:var(--accent);">${esc(d.tier)}</strong> · ${esc(d.label)} <span style="color:var(--text-muted);">(${esc(d.name)}, ${d.sizeKb} KB)</span></span>
+                    ${d.dataUrl ? `<a href="${d.dataUrl}" target="_blank" rel="noopener" style="font-weight:700;color:var(--accent);text-decoration:none;flex-shrink:0;">View</a>` : `<span style="color:var(--ok);font-weight:700;flex-shrink:0;">✓</span>`}
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="order-meta" style="color:var(--warn);">No documents attached.</div>`}
             ${a.status === 'PENDING_REVIEW' ? `<div class="btn-row"><button type="button" class="btn btn-ok btn-sm" data-app-act="APPROVED" data-idx="${idx}">Approve</button><button type="button" class="btn btn-danger btn-sm" data-app-act="REJECTED" data-idx="${idx}">Reject</button></div>` : ''}
           </div>`).join('')}
       </section>
