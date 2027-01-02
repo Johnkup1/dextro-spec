@@ -18,6 +18,8 @@ create table if not exists public.partner_applications (
   id uuid primary key default gen_random_uuid(),
   applicant_id uuid references public.profiles(id) on delete set null,
   applicant_name text not null,
+  applicant_phone text not null,
+  applicant_email text not null,
   category_code text not null,
   market text not null check (market in ('GH', 'EU')),
   guarantor_name text not null,

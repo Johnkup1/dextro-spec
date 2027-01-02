@@ -53,6 +53,8 @@
       ratePerKmEur: 1.25,
       guarantorName: '',
       guarantorPhone: '',
+      phone: '',
+      email: '',
       docs: {}
     },
     orders: [
@@ -352,6 +354,8 @@
         <div class="card-header"><div><h2 class="card-title">Agent Profile</h2><p class="card-sub">All service providers, researchers, analysts, nannies, guards, caregivers &amp; drivers are unified as <strong>Agents</strong>.</p></div><span class="badge badge-released">V1·V2·V3</span></div>
         <div class="form-grid">
           <div class="form-field full"><label>Agent Name</label><input id="ag-name" value="${esc(a.name)}" /></div>
+          <div class="form-field"><label>Phone Number</label><input id="ag-phone" type="tel" placeholder="${isEU ? '+372 ...' : '+233 ...'}" value="${esc(a.phone || '')}" /></div>
+          <div class="form-field"><label>Email Address</label><input id="ag-email" type="email" placeholder="you@example.com" value="${esc(a.email || session?.email || '')}" /></div>
           <div class="form-field full"><label>Mode of Transport Declared at Registration</label><select id="ag-mot">${avail.map((m) => `<option value="${m.id}" ${m.id === mot.id ? 'selected' : ''}>${esc(m.label)} — ${esc(m.payload)}</option>`).join('')}</select></div>
           <div class="form-field full"><div class="note-box">Radius: <strong>${mot.radiusKm ? mot.radiusKm + ' km' : 'Global / Virtual'}</strong> · Payload: <strong>${esc(mot.payload)}</strong><br/>Tiers: <strong>${esc(mot.tiers.join(', '))}</strong> · Band: <strong>${isEU ? `€${mot.eurPerKm[0]}–${mot.eurPerKm[1]}/km` : `GHS ${mot.ghsPerKm[0]}–${mot.ghsPerKm[1]}/km`}</strong></div></div>
         </div>
@@ -415,6 +419,14 @@
         <div class="form-field full">
           <label>Applicant Full Name</label>
           <input id="pa-name" required value="${esc(session?.name || state.agentProfile.name)}" />
+        </div>
+        <div class="form-field">
+          <label>Applicant Phone Number</label>
+          <input id="pa-phone" type="tel" required placeholder="${isEU ? '+372 ...' : '+233 ...'}" value="${esc(state.agentProfile.phone || '')}" />
+        </div>
+        <div class="form-field">
+          <label>Applicant Email Address</label>
+          <input id="pa-email" type="email" required placeholder="you@example.com" value="${esc(state.agentProfile.email || session?.email || '')}" />
         </div>
         <div class="form-field">
           <label>Guarantor Full Name (V1 · Mandatory)</label>
@@ -486,6 +498,8 @@
         cat,
         market: state.market,
         name: document.getElementById('pa-name').value.trim(),
+        phone: document.getElementById('pa-phone').value.trim(),
+        email: document.getElementById('pa-email').value.trim(),
         guarantorName: document.getElementById('pa-gname').value.trim(),
         guarantorPhone: document.getElementById('pa-gphone').value.trim(),
         guarantorRelation: document.getElementById('pa-grel').value.trim(),
@@ -622,6 +636,8 @@
     }));
 
     document.getElementById('ag-name')?.addEventListener('input', (e) => { state.agentProfile.name = e.target.value; saveState(); });
+    document.getElementById('ag-phone')?.addEventListener('input', (e) => { state.agentProfile.phone = e.target.value; saveState(); });
+    document.getElementById('ag-email')?.addEventListener('input', (e) => { state.agentProfile.email = e.target.value; saveState(); });
     document.getElementById('ag-gname')?.addEventListener('input', (e) => { state.agentProfile.guarantorName = e.target.value; saveState(); });
     document.getElementById('ag-gphone')?.addEventListener('input', (e) => { state.agentProfile.guarantorPhone = e.target.value; saveState(); });
     document.getElementById('ag-mot')?.addEventListener('change', (e) => { state.agentProfile.modeOfTransport = e.target.value; saveState(); render(); showToast('Mode of Transport saved.'); });

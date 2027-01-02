@@ -212,6 +212,7 @@
             <div class="order-top"><span class="order-title">${esc(a.cat)} · ${esc(a.name)}</span><span class="badge ${a.status === 'APPROVED' ? 'badge-released' : a.status === 'REJECTED' ? 'badge-refunded' : 'badge-pending'}">${esc(a.status)}</span></div>
             <div class="order-meta">
               ${esc(a.market)} · ${esc(a.ts)}<br/>
+              ${(a.phone || a.email) ? `<strong>Contact:</strong> ${a.phone ? `<a href="tel:${esc(a.phone)}" style="color:var(--accent);">${esc(a.phone)}</a>` : ''}${(a.phone && a.email) ? ' · ' : ''}${a.email ? `<a href="mailto:${esc(a.email)}" style="color:var(--accent);">${esc(a.email)}</a>` : ''}<br/>` : ''}
               ${a.guarantorName ? `<strong>Guarantor:</strong> ${esc(a.guarantorName)} (${esc(a.guarantorPhone || '')}${a.guarantorRelation ? ' · ' + esc(a.guarantorRelation) : ''})<br/>` : ''}
             </div>
             ${Array.isArray(a.documents) && a.documents.length ? `
