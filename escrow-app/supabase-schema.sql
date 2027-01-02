@@ -33,6 +33,11 @@ create table if not exists public.partner_applications (
 create table if not exists public.orders (
   id text primary key,
   buyer_id uuid references public.profiles(id) on delete set null,
+  buyer_phone text not null,
+  buyer_email text not null,
+  buyer_id_code text not null,
+  task_description text not null,
+  data_consent_at timestamptz not null default now(),
   agent_id uuid references public.profiles(id) on delete set null,
   market text not null check (market in ('GH', 'EU')),
   cat_code text not null,

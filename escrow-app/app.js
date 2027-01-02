@@ -214,13 +214,23 @@
         <button type="button" class="btn btn-secondary btn-sm" id="modal-close">✕</button>
       </div>
       <form id="book-form" class="form-grid">
-        <div class="form-field full"><label>Service Request</label><input id="bk-title" required value="${esc(catName(cat, mkt))}" /></div>
-        <div class="form-field"><label>Your Name</label><input id="bk-buyer" required value="${isEU ? 'Katri Tamm' : 'Ama Boateng'}" /></div>
-        <div class="form-field"><label>Payment</label><select id="bk-method">${isEU ? '<option>SEPA Transfer</option><option>EU Card</option><option>Apple Pay</option>' : '<option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Local Card</option>'}</select></div>
+        <div class="form-field full"><label>Service Request Title</label><input id="bk-title" required value="${esc(catName(cat, mkt))}" /></div>
+        <div class="form-field full"><label>Brief Description of the Task</label><textarea id="bk-desc" rows="2" required placeholder="Briefly describe scope, location details, timing, or special needs…"></textarea></div>
+        <div class="form-field"><label>Seeker Full Name</label><input id="bk-buyer" required value="${esc(session?.name || (isEU ? 'Katri Tamm' : 'Ama Boateng'))}" /></div>
+        <div class="form-field"><label>${isEU ? 'Estonian ID Code (isikukood)' : 'Ghana Card PIN'}</label><input id="bk-idcode" required placeholder="${isEU ? 'e.g., 39001010000' : 'e.g., GHA-000000000-0'}" /></div>
+        <div class="form-field"><label>Seeker Phone Number</label><input id="bk-phone" type="tel" required placeholder="${isEU ? '+372 ...' : '+233 ...'}" /></div>
+        <div class="form-field"><label>Seeker Email Address</label><input id="bk-email" type="email" required value="${esc(session?.email || '')}" placeholder="you@example.com" /></div>
+        <div class="form-field full"><label>Payment Method</label><select id="bk-method">${isEU ? '<option>SEPA Transfer</option><option>EU Card</option><option>Apple Pay</option>' : '<option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Local Card</option>'}</select></div>
         ${isTransport ? `<div class="form-field"><label>Mode of Transport</label><select id="bk-mot">${modesForMarket(mkt).filter((m) => m.id !== 'virtual').map((m) => `<option value="${m.id}" ${m.id === (cat.code === 'D1' ? 'motorcycle' : 'car') ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div><div class="form-field"><label>Distance (km)</label><input id="bk-km" type="number" min="1" step="0.5" value="8" /></div>` : ''}
         ${isEudr ? `<div class="form-field full"><label>EUDR Commodity</label><select id="bk-commodity">${D.eudrCommodities.map((x) => `<option>${esc(x)}</option>`).join('')}</select></div><div class="form-field full"><label>Plot Area (ha)</label><input id="bk-ha" type="number" min="0.5" step="0.5" value="5" /><div id="eudr-hint" class="note-box" style="margin-top:4px;"></div></div>` : ''}
         ${isResearch ? `<div class="form-field full"><div class="note-box">${cat.code === 'A6' ? (isEU ? 'Ethical coaching/editing only — NO ghostwriting (Autoriõiguse seadus, Kõrgharidusseadus & EU AI Act).' : 'Ethical coaching/editing only — NO ghostwriting (Ghana Copyright Act 690 & GTEC ethics).') : (isEU ? 'Anonymise datasets before upload (GDPR Art. 89 / IKS / DSM Copyright).' : 'Anonymise personal/survey data before upload (Ghana Act 843 & Act 1038).')}</div></div>` : ''}
         <div class="form-field full"><label>Escrow Amount (${isEU ? 'EUR' : 'GHS'})</label><input id="bk-gross" type="number" min="1" step="0.01" required value="${baseGross}" /></div>
+        <div class="form-field full">
+          <label style="display:flex;align-items:flex-start;gap:7px;font-size:11px;font-weight:500;">
+            <input type="checkbox" id="bk-consent" required style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" />
+            <span>I consent to Dextrosoft OÜ collecting my contact, ID code &amp; task details solely to fulfill and protect this booking under <strong>Ghana Data Protection Act, 2012 (Act 843)</strong> and <strong>EU GDPR (2016/679) / Estonian Personal Data Protection Act (IKS)</strong>.</span>
+          </label>
+        </div>
         <div class="form-field full"><button type="submit" class="btn btn-primary" style="width:100%;">Submit Booking to Escrow</button></div>
       </form>
     `);
@@ -260,7 +270,12 @@
       const ord = {
         id, market: mkt, catCode: cat.code,
         title: document.getElementById('bk-title').value.trim(),
+        taskDescription: document.getElementById('bk-desc').value.trim(),
         buyer: document.getElementById('bk-buyer').value.trim(),
+        buyerPhone: document.getElementById('bk-phone').value.trim(),
+        buyerEmail: document.getElementById('bk-email').value.trim(),
+        buyerIdCode: document.getElementById('bk-idcode').value.trim(),
+        dataConsent: true,
         method, modeOfTransport: motObj ? motObj.label : 'Virtual / Remote-Only',
         gross, status: 'PENDING', pin: String(Math.floor(1000 + Math.random() * 8999)),
         gatewayRef: isEU ? randId('pi') : randId('PSTK'),
@@ -286,7 +301,12 @@
         ${list.length === 0 ? '<div class="card"><p class="card-sub">No bookings yet. Tap <strong>Categories</strong> to book.</p></div>' : list.map((o) => `
           <article class="order-card">
             <div class="order-top"><span class="order-title">${esc(o.catCode)} · ${esc(o.title)}</span><span class="badge ${badgeClass(o.status)}">${esc(o.status)}</span></div>
-            <div class="order-meta"><strong>${esc(o.id)}</strong> · ${esc(o.method)} · PIN: <code>${esc(o.pin)}</code><br/>${esc(o.extra)} · Total: <strong>${fmt(o.gross, o.market)}</strong></div>
+            <div class="order-meta">
+              <strong>${esc(o.id)}</strong> · ${esc(o.method)} · PIN: <code>${esc(o.pin)}</code><br/>
+              ${o.taskDescription ? `<strong>Task:</strong> ${esc(o.taskDescription)}<br/>` : ''}
+              ${(o.buyerPhone || o.buyerEmail || o.buyerIdCode) ? `<strong>ID/Contact:</strong> ${esc(o.buyerIdCode || '')}${o.buyerPhone ? ' · ' + esc(o.buyerPhone) : ''}${o.buyerEmail ? ' · ' + esc(o.buyerEmail) : ''}<br/>` : ''}
+              ${esc(o.extra)} · Total: <strong>${fmt(o.gross, o.market)}</strong>
+            </div>
             <div class="btn-row">
               ${o.status === 'IN_ESCROW' ? `<button type="button" class="btn btn-ok btn-sm" data-uact="confirm" data-id="${esc(o.id)}">Confirm PIN Done</button><button type="button" class="btn btn-danger btn-sm" data-uact="dispute" data-id="${esc(o.id)}">Report Issue</button>` : ''}
             </div>
@@ -458,7 +478,7 @@
         <div class="form-field full">
           <label style="display:flex;align-items:flex-start;gap:7px;font-size:11px;font-weight:500;">
             <input type="checkbox" id="pa-attest" required style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" />
-            <span>I confirm all uploaded documents are genuine and consent to verification under ${isEU ? 'EU GDPR / Estonian IKS' : 'Ghana Data Protection Act (Act 843)'}.</span>
+            <span>I confirm all uploaded documents are genuine and consent to verification and processing under both <strong>Ghana Data Protection Act, 2012 (Act 843)</strong> and <strong>EU GDPR (2016/679) / Estonian Personal Data Protection Act (IKS)</strong>.</span>
           </label>
         </div>
         <div class="form-field full">
