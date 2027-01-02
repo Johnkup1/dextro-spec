@@ -50,7 +50,10 @@
       ghRecipient: 'RCP_kwame_momo_024',
       euAccount: 'acct_1Q9xDextroEE01',
       ratePerKmGhs: 14,
-      ratePerKmEur: 1.25
+      ratePerKmEur: 1.25,
+      guarantorName: '',
+      guarantorPhone: '',
+      docs: {}
     },
     orders: [
       {
@@ -294,15 +297,59 @@
   // ---------------------------------------------------------------------------
   // TAB 3: AGENT HUB (Mode of Transport declaration)
   // ---------------------------------------------------------------------------
+  function vaultDocSlots(mkt) {
+    const isEU = mkt === 'EU';
+    return [
+      { key: 'v1_id', tier: 'V1', label: isEU ? 'Estonian e-ID / Smart-ID / Passport + Permit' : 'Ghana Card (Front & Back) + Selfie' },
+      { key: 'v1_loc', tier: 'V1', label: isEU ? 'Proof of Address (Utility / Lease)' : 'Location Proof (GhanaPostGPS / Utility Bill)' },
+      { key: 'v2_lic', tier: 'V2', label: isEU ? 'Licence / Credential / Degree / Card' : 'Trade / DVLA / L.I.1571 / Degree / Cert' },
+      { key: 'v3_clr', tier: 'V3', label: isEU ? 'Criminal Record Extract (Karistusregister)' : 'Police Clearance Certificate' }
+    ];
+  }
+
   function renderAgent() {
     const a = state.agentProfile, isEU = state.market === 'EU';
+    const docs = a.docs || {};
+    const slots = vaultDocSlots(state.market);
+    const uploadedCount = slots.filter((s) => Boolean(docs[s.key])).length;
+    const pct = Math.round((uploadedCount / slots.length) * 100);
     const avail = modesForMarket(state.market);
     const mot = avail.find((m) => m.id === a.modeOfTransport) || avail.find((m) => m.id === 'car') || avail[0];
     const incoming = state.orders.filter((o) => o.market === state.market && o.status === 'IN_ESCROW');
 
     return `
       <section class="card">
-        <div class="card-header"><div><h2 class="card-title">Agent Hub</h2><p class="card-sub">All service providers, researchers, analysts, nannies, guards, caregivers &amp; drivers are unified as <strong>Agents</strong>.</p></div><span class="badge badge-released">V1·V2·V3</span></div>
+        <div class="card-header">
+          <div><h2 class="card-title">My Verification Documents</h2><p class="card-sub">Upload your required <strong>V1–V3</strong> documents once here (PDF, JPG, or PNG).</p></div>
+          <span class="badge ${uploadedCount === slots.length ? 'badge-released' : 'badge-pending'}">${uploadedCount}/${slots.length} Ready</span>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="form-field"><label>Guarantor Full Name (V1)</label><input id="ag-gname" placeholder="Full legal name" value="${esc(a.guarantorName || '')}" /></div>
+          <div class="form-field"><label>Guarantor Phone (V1)</label><input id="ag-gphone" placeholder="${isEU ? '+372 ...' : '+233 ...'}" value="${esc(a.guarantorPhone || '')}" /></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${slots.map((s) => {
+            const f = docs[s.key];
+            return `
+              <div style="border:1px solid ${f ? 'var(--ok)' : 'var(--border)'};border-radius:11px;padding:10px;background:var(--surface-alt);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                  <span style="font-size:12px;font-weight:700;">${esc(s.label)}</span>
+                  <span class="badge ${f ? 'badge-released' : 'badge-teal'}">${f ? '✓ ' + s.tier : s.tier}</span>
+                </div>
+                ${f ? `<div style="font-size:11px;color:var(--ok);margin-bottom:6px;">Uploaded: <strong>${esc(f.name)}</strong> (${f.sizeKb} KB) ${f.dataUrl ? `· <a href="${f.dataUrl}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">View</a>` : ''}</div>` : `<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Not uploaded yet</div>`}
+                <label class="btn ${f ? 'btn-secondary' : 'btn-primary'} btn-sm" style="cursor:pointer;">
+                  ${f ? 'Replace File' : 'Choose & Upload File'}
+                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" data-vault-key="${s.key}" data-vault-tier="${s.tier}" data-vault-label="${esc(s.label)}" hidden />
+                </label>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Agent Profile</h2><p class="card-sub">All service providers, researchers, analysts, nannies, guards, caregivers &amp; drivers are unified as <strong>Agents</strong>.</p></div><span class="badge badge-released">V1·V2·V3</span></div>
         <div class="form-grid">
           <div class="form-field full"><label>Agent Name</label><input id="ag-name" value="${esc(a.name)}" /></div>
           <div class="form-field full"><label>Mode of Transport Declared at Registration</label><select id="ag-mot">${avail.map((m) => `<option value="${m.id}" ${m.id === mot.id ? 'selected' : ''}>${esc(m.label)} — ${esc(m.payload)}</option>`).join('')}</select></div>
@@ -458,12 +505,15 @@
   // ---------------------------------------------------------------------------
   function renderApply() {
     const isEU = state.market === 'EU';
+    const docs = state.agentProfile.docs || {};
+    const readyCount = vaultDocSlots(state.market).filter((s) => Boolean(docs[s.key])).length;
     return `
       <section class="card">
         <div class="card-header">
-          <div><h2 class="card-title">Apply to Join as a Partner</h2><p class="card-sub">Submit required <strong>V1–V3 verification documents</strong> &amp; Guarantor details to partner with <strong>Dextrosoft OÜ</strong>.</p></div>
+          <div><h2 class="card-title">Apply to Join as a Partner</h2><p class="card-sub">Upload your required <strong>V1–V3 verification documents</strong> &amp; Guarantor details to partner with <strong>Dextrosoft OÜ</strong>.</p></div>
           <span class="badge badge-teal">${state.appliedPartners.length} Sent</span>
         </div>
+        <button type="button" id="goto-docs-btn" class="btn btn-secondary btn-sm" style="width:100%;">Upload Required Documents (${readyCount}/4 Ready) →</button>
       </section>
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${PARTNER_ROLES.map((j) => {
@@ -572,7 +622,37 @@
     }));
 
     document.getElementById('ag-name')?.addEventListener('input', (e) => { state.agentProfile.name = e.target.value; saveState(); });
+    document.getElementById('ag-gname')?.addEventListener('input', (e) => { state.agentProfile.guarantorName = e.target.value; saveState(); });
+    document.getElementById('ag-gphone')?.addEventListener('input', (e) => { state.agentProfile.guarantorPhone = e.target.value; saveState(); });
     document.getElementById('ag-mot')?.addEventListener('change', (e) => { state.agentProfile.modeOfTransport = e.target.value; saveState(); render(); showToast('Mode of Transport saved.'); });
+    document.querySelectorAll('[data-vault-key]').forEach((inp) => inp.addEventListener('change', () => {
+      const file = inp.files?.[0];
+      if (!file) return;
+      state.agentProfile.docs = state.agentProfile.docs || {};
+      const entry = {
+        key: inp.dataset.vaultKey,
+        tier: inp.dataset.vaultTier,
+        label: inp.dataset.vaultLabel,
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        type: file.type,
+        dataUrl: ''
+      };
+      const done = () => {
+        state.agentProfile.docs[entry.key] = entry;
+        saveState();
+        render();
+        showToast(`Uploaded ${entry.name}!`);
+      };
+      if (file.type.startsWith('image/') && file.size <= 180 * 1024) {
+        const reader = new FileReader();
+        reader.onload = () => { entry.dataUrl = String(reader.result || ''); done(); };
+        reader.readAsDataURL(file);
+      } else {
+        done();
+      }
+    }));
+    document.getElementById('goto-docs-btn')?.addEventListener('click', () => { state.tab = 'agent'; saveState(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); });
 
     document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => openPartnerApplyModal(b.dataset.apply)));
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dextrosoft-v3-rbac-v10';
+const CACHE_NAME = 'dextrosoft-v3-rbac-v11';
 const ASSETS = [
   './',
   './index.html',
